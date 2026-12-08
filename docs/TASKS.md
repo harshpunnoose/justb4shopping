@@ -15,7 +15,7 @@ Totals: 67 tasks (MVP and launch T-01 to T-42, about 11 weeks; Phase 2 T-43 to T
 
 | # | Task | Model | Depends on | Status |
 | --- | --- | --- | --- | --- |
-| T-01 | [Create the Laravel project and GitHub repo](tasks/T-01-create-the-laravel-project-and-github-repo.md) | Sonnet | nothing | In progress |
+| T-01 | [Create the Laravel project and GitHub repo](tasks/T-01-create-the-laravel-project-and-github-repo.md) | Sonnet | nothing | Done |
 | T-02 | [Local development environment](tasks/T-02-local-development-environment.md) | Sonnet | T-01 | Not started |
 | T-03 | [Project rules, quality tools and CI](tasks/T-03-project-rules-quality-tools-and-ci.md) | Sonnet | T-02 | Not started |
 | T-04 | [VPS hardening and Coolify install](tasks/T-04-vps-hardening-and-coolify-install.md) | Sonnet | VPS bought (manual) | Not started |
