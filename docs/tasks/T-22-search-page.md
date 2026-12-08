@@ -17,10 +17,11 @@
 **Model:** Sonnet · **Depends on:** T-18, T-12 · **Touches:** `app/Livewire/Search*.php`, `resources/views/pages/search.blade.php`
 
 ```
+Follow docs/DESIGN.md section 5 (search box) and section 7 (Search results).
 Build search:
 - header search box with instant suggestions (products, stores, categories) via a small JSON
   endpoint and Alpine, debounced 200 ms, keyboard navigable
-- /search?q= page as a Livewire component: results with image, lowest price, number of stores,
+- /{cc}/search?q= page as a Livewire component (always filtered to the current country): results with image, lowest price, number of stores,
   best coupon badge; facets (category, brand, price range, store, discount); sort; infinite or
   paged results; URL keeps the filters (shareable)
 - also show matching coupons and stores above the products

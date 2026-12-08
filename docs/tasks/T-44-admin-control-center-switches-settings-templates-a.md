@@ -22,7 +22,7 @@
 Build the admin control center that every Phase 2 feature will plug into. Plan it first and show
 me the design before coding.
 - Feature switches with Laravel Pennant (database driver): states off / admins_only / on, optional
-  per-country override; a FeatureRegistry where each feature registers key, label, description,
+  per-country override (countries from the countries table, docs/COUNTRIES.md); a FeatureRegistry where each feature registers key, label, description,
   default state and the scheduled jobs it owns. Off hides routes/blocks (404 for routes) and makes
   its jobs skip with a log line. Blade directive @feature and middleware feature:{key}.
 - Typed settings with spatie/laravel-settings: one settings class per feature (group), rendered on

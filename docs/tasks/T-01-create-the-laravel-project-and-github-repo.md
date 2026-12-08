@@ -27,7 +27,8 @@
 Create a new Laravel 12 project named justb4shopping in the current folder using
 Composer, with Pest as the test framework and no starter kit. Then:
 - set APP_NAME=JustB4Shopping, APP_TIMEZONE=Asia/Kolkata, APP_LOCALE=en_IN in .env.example and config
-- use PostgreSQL as the default DB connection in .env.example (DB_DATABASE=justb4shopping)
+- use MySQL as the default DB connection in .env.example (DB_CONNECTION=mysql, DB_DATABASE=justb4shopping,
+  utf8mb4 / utf8mb4_unicode_ci)
 - add a sensible .editorconfig and confirm .env is git-ignored
 - create README.md with one paragraph describing the project (Indian price comparison,
   coupons and deals site with affiliate redirects)

@@ -24,7 +24,9 @@ Create a Filament "Finance" cluster visible only to super_admin and finance role
 - Payouts resource: network, period, amount, received date, bank reference, attached remittance
   file; mark conversions as paid when a payout is recorded; outstanding balance per network
 - export any table to CSV/XLSX (filament export action)
-- all money shown as Indian rupees with Indian digit grouping; dates in IST
+- country filter on every page (default all countries); totals in INR, per-country rows in the
+  country's currency with the INR value (INR only until T-66 adds exchange rates); Indian digit
+  grouping for INR; dates in IST
 Tests for the totals with known factory data. Commit as "T-32 finance earnings".
 ```
 

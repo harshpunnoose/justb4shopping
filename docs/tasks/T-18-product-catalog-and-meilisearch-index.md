@@ -19,7 +19,9 @@
 ```
 Make products searchable and manageable:
 - Product uses Laravel Scout (Meilisearch): index name, brand, model number, category path,
-  key specs, lowest price, store count, rating; filterable: category, brand, price, country;
+  key specs, lowest price, store count, rating; one document per product per country
+  ({product_id}-{cc}, prices from that country's offers, docs/COUNTRIES.md section 2);
+  filterable: category, brand, price, country;
   sortable: price, popularity; typo tolerance on; synonyms file (e.g. "phone" = "mobile",
   "tv" = "television") managed from a Filament settings page
 - command app:search-sync to push index settings

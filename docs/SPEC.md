@@ -1,6 +1,6 @@
 # JustB4Shopping: project spec
 
-Version: 7 Dec 2026. Owner: Harsh (solo developer, builds with Claude Code).
+Version: 7 Dec 2026 (country subdirectories added the same day). Owner: Harsh (solo developer, builds with Claude Code).
 This file pulls together the decisions in five planning docs. When they disagree, the build plan (28 Nov 2026) wins.
 
 | Source doc | Link |
@@ -22,6 +22,7 @@ www.justb4shopping.com is an Indian coupons and deals site, today on PHP CodeIgn
 - Verticals beyond shopping: food delivery and cab offers, credit card offers, flights, hotels, bus, IPOs; festival hubs; card and bank offers.
 - A secure Filament admin that also runs the money side: clicks, earnings, payouts, expenses, monthly profit and loss.
 - Later: alerts, cashback, PWA then mobile app, browser extension, Hindi, a second country.
+- **Multi-country from day one** (decided 7 Dec 2026): every public page lives under a country subdirectory (`/in/`, later `/sg/`, `/ae/` ...). India is not the main site: the root `/` is a global entry that sends a human visitor to their detected country once (Cloudflare `CF-IPCountry`, remembered in a cookie) and shows a country chooser to crawlers and to visitors we cannot place or have not launched for. A country switcher is on every page. One app and one MySQL database serve every country (rows carry `country_id`), and one user login works in all countries. Currency, language, stores, affiliate networks, legal pages and sitemaps are per country and admin-controlled, with a launch checklist before a country goes live. Full rules: [COUNTRIES.md](COUNTRIES.md).
 
 **Goals for the first 6 months (guesses, to be reset with real traffic):** search covers the top 50,000 products in mobiles, laptops, TVs and appliances, fashion and beauty; each product page shows at least 4 stores (Amazon, Flipkart plus 2 of Croma, Reliance Digital, Myntra, Nykaa, Tata CLiQ, Ajio); every outbound click earns; product pages rank for "<product> price" and "<product> coupon".
 
@@ -32,14 +33,14 @@ www.justb4shopping.com is an Indian coupons and deals site, today on PHP CodeIgn
 | Layer | Choice |
 | --- | --- |
 | App | Laravel 12 on PHP 8.3+/8.4, one codebase for public site, admin, jobs and API |
-| Public UI | Blade + Livewire 3 + Alpine.js + Tailwind CSS 4 (Mary UI or Preline components), blade-icons, Swiper, ApexCharts |
+| Public UI | Blade + Livewire 3 + Alpine.js + Tailwind CSS 4 + Mary UI 2 (daisyUI 5), blade-icons, CSS scroll-snap rows (no Swiper), ApexCharts on product pages only; design in `docs/DESIGN.md` |
 | Admin | Filament 4 (Shield for roles, built-in TOTP 2FA, import/export, widgets) |
-| Database | PostgreSQL 17 + pgvector |
+| Database | MySQL 8.4 LTS (InnoDB, utf8mb4); decided 7 Dec 2026, replaces PostgreSQL |
 | Search | Meilisearch via Laravel Scout |
 | Cache, queues | Redis + Horizon + Laravel scheduler |
 | Page speed | spatie/laravel-responsecache + Cloudflare edge cache, OPcache; Octane with FrankenPHP later |
 | Site AI | Claude Haiku 5.5 (`claude-haiku-5-5`) via the Batch API for review summaries, matching, tagging; Sonnet 5.5 only for user-visible long content |
-| Similar products | Open-source embeddings (BGE-M3 or multilingual-E5) on the VPS + pgvector |
+| Similar products | Open-source embeddings (multilingual-E5 small or BGE) stored and searched in Meilisearch (embedder + `/similar` endpoint); MySQL Community has no vector distance search |
 | Hosting | Hostinger KVM 2 or Contabo (Mumbai), Ubuntu 24.04, Coolify, Cloudflare free plan; backups to Backblaze B2 or Cloudflare R2 |
 | Email | Brevo or Amazon SES |
 | Monitoring | Sentry free tier, UptimeRobot or Better Stack, Laravel Pulse, Horizon |
@@ -53,7 +54,10 @@ Estimated running cost at launch: about Rs 1,000 to 2,100 a month (VPS Rs 600 to
 ## 3. Engineering rules (also in CLAUDE.md)
 
 - Business logic in single-purpose `app/Actions/*` classes shared by Livewire pages, Filament and the later `/api/v1` (Sanctum, Scribe docs). Thin controllers and components.
-- Money stored as integer paise. Times stored UTC, shown in Asia/Kolkata. Locale `en_IN`.
+- Database: MySQL 8.4 LTS (decided 7 Dec 2026). `json` columns, generated columns instead of partial indexes, a UNIQUE index behind every upsert, `dateTime` for far-future dates. Trade-off vs the earlier Postgres plan: no in-database vectors, so similar-product search runs in Meilisearch, which was already in the stack.
+- UI and SEO rules: `docs/DESIGN.md`.
+- Country prefix `/{country}/` on every public route, country-scoped data and caches, links only through `route()`: [COUNTRIES.md](COUNTRIES.md).
+- Money stored as integer minor units (paise for INR) with a currency code. Times stored UTC, shown in the country's timezone (Asia/Kolkata for India). India's locale `en_IN`.
 - Every task adds Pest tests; `composer test`, `composer lint` (Pint) and `composer analyse` (Larastan level 6) stay green; Pest arch tests ban `dd`/`dump`.
 - One branch and one pull request per task, `task/T-xx-short-name`. GitHub Actions must pass before merge.
 - After each task append one line to `docs/PROGRESS.md`.
@@ -69,7 +73,8 @@ Estimated running cost at launch: about Rs 1,000 to 2,100 a month (VPS Rs 600 to
 | Coupons and deals | Store pages with expiry, coupon reveal and copy, deal listing with filters | "Worked / didn't work" votes and verified badge (T-45), bank and card offers (T-53), deal of the day and flash deals |
 | Verticals | Food delivery and cab offers (Swiggy, Zomato, Uber, Ola, Rapido), curated by hand | Credit cards (vCommission), flights and hotels via Travelpayouts with fare watch (T-51), bus/cab/food/recharge offer hubs (T-52), IPO calendar, GMP, allotment links, broker offers (T-55), festival hubs (T-56). Ferry: no affiliate programs found, static info only |
 | Users | Newsletter signup | Accounts (email + Google), watchlist (T-47), price-drop and coupon alerts by email, web push, WhatsApp (T-48, T-49), PWA (T-50), cashback wallet (T-61, T-62; off until network terms and tax are checked), browser extension (T-64) |
-| SEO and trust | Clean URLs, meta and canonical tags, schema (Product, Offer, AggregateRating, Breadcrumb, FAQ), split XML sitemaps, robots.txt, 301s from old URLs, fast mobile-first pages, affiliate disclosure, privacy, terms, cookie notice | Blog and buying guides, "Best X under Rs Y" pages (T-57), AI content helpers (T-60), Hindi (T-65), second country with `hreflang` country folders such as `/in/`, `/ae/` (T-66) |
+| Countries | `/{cc}/` prefix on every page, root country chooser with one-time redirect for detected humans, header and footer switcher, "Looks like you're in X" banner, per-country legal pages, sitemaps, currency and stores, self-canonicals and hreflang (India only live at launch), launch checklist | Second country (T-66) with exchange rates and a cross-country price view |
+| SEO and trust | Clean URLs, meta and canonical tags, schema (Product, Offer, AggregateRating, Breadcrumb, FAQ), split XML sitemaps, robots.txt, 301s from old URLs, fast mobile-first pages, affiliate disclosure, privacy, terms, cookie notice | Blog and buying guides, "Best X under Rs Y" pages (T-57), AI content helpers (T-60), Hindi at `/in/hi/` (T-65), second country (T-66) |
 
 **Reviews rule:** no copied review text from Amazon or Flipkart (copyright and terms risk). The "10 positive and 10 negative" lists come from our own user reviews or sources that allow it; the AI summary links out to full reviews on each store.
 
@@ -79,6 +84,7 @@ Estimated running cost at launch: about Rs 1,000 to 2,100 a month (VPS Rs 600 to
 - **Earnings (MVP):** network accounts (Cuelinks, Admitad, vCommission, Amazon, Flipkart, Travelpayouts, INRDeals), conversion import by API or CSV, commission status (pending, approved, rejected, paid), click log for every `/go/` click, click-to-sale matching by sub-ID, commission rate table. Phase 2: EPC and conversion rate reports, redirect rule overrides and A/B.
 - **Payouts and money (MVP):** payout records (gross, TDS, fees, net, bank reference), expenses with categories, recurring expenses and receipts, monthly profit and loss, CSV/Excel export. Phase 2: reconciliation, overdue payout alerts, TDS/GST summary, USD payouts at actual INR, AI cost tracking.
 - **Reports (MVP):** home dashboard (today's clicks, estimated earnings, pending vs approved, top stores and pages), earnings report, daily report email (T-34).
+- **Countries (MVP):** country settings (currency, locale, timezone, status draft/admins only/live), launch checklist, countries served per network, a country selector that filters admin tables, country filter on every report (T-10, T-32, T-34).
 - **Content (MVP):** stores, coupons and deals (bulk import, auto-expire, featured), offer feed import with review queue, products and prices with manual merge of duplicates, categories and brands, home blocks and banners, food and cab offers.
 - **SEO (MVP):** meta templates per page type with overrides, redirect manager with old URL map import, 404 log, sitemap controls.
 - **System (MVP):** settings with encrypted API keys, Horizon, backups (Spatie Backup), Sentry, cache clear and reindex buttons.
@@ -169,7 +175,7 @@ MVP and launch: about 11 weeks at roughly one task a day. Phase 2: about 14 week
 
 **Mobile:** PWA first (T-50), then Ionic + Capacitor (Vue); Flutter is the second choice; native skipped. Admin stays web only. Backend is API-first from day one through shared Action classes.
 
-**Multi-country:** India first. Same engine per country; what changes is networks (Admitad, Awin, Impact, Involve Asia, Amazon per marketplace), currency, language, and data and disclosure rules (GDPR in EU/UK, FTC in the US). Candidates: UAE, Singapore, Malaysia, Indonesia, US/UK. Pick where current non-India traffic already comes from.
+**Multi-country:** built in from the MVP with country subdirectories (see [COUNTRIES.md](COUNTRIES.md)); India is the only country live at launch. Same engine per country; what changes is networks (Admitad, Awin, Impact, Involve Asia, Amazon per marketplace), currency, language, and data and disclosure rules (GDPR in EU/UK, FTC in the US). Candidates: UAE, Singapore, Malaysia, Indonesia, US/UK. Pick where current non-India traffic already comes from.
 
 ## 10. Legal and compliance notes (not legal advice)
 
@@ -185,4 +191,5 @@ MVP and launch: about 11 weeks at roughly one task a day. Phase 2: about 14 week
 - Amazon India sales today (the Creators API needs ongoing sales).
 - Comfort with scraped prices for stores with no API.
 - Which second country first.
+- Legal entity and contact details for non-India legal pages.
 - Hiring staff or freelancers (would move 2FA reset and active sessions into the MVP).

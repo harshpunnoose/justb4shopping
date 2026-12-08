@@ -19,6 +19,7 @@
 **Goal:** visitors pick the cards they own and every price shows what they will really pay after the best bank offer.
 
 ```
+UI follows docs/DESIGN.md section 7 (product buy box effective price) and section 6 (x-price).
 Extend EffectivePrice with cards:
 - "My cards" picker: search the cards table and select cards (never ask for card numbers or any
   card data, only which product they hold); saved in user_cards for logged-in users, in a cookie

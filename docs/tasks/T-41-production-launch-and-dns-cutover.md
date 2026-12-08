@@ -24,10 +24,14 @@ live. Include:
 - T-7 days: lower Cloudflare DNS TTL; freeze coupon edits on the old site (or note to re-import)
 - create the production Coolify app (separate DB from staging), set all production env values
   (APP_ENV=production, real keys), remove noindex/basic auth for production only
+- run the India launch checklist (docs/COUNTRIES.md section 5) and set India to live
 - final run of app:legacy-import on production, app:check-redirects against production host
   override, app:search-sync, sitemaps, create admin with 2FA
 - switch the Cloudflare A record to the VPS; purge cache; run app:smoke on the live domain
-- submit sitemap in Search Console and Bing; check robots.txt and a few URL inspections
+- check the root behaviour on the live domain (from India you land on /in/ once; a crawler user
+  agent gets the chooser), and that old URLs 301 to /in/ in one hop
+- submit /sitemap.xml in Search Console and Bing, and add https://www.justb4shopping.com/in/ as
+  a URL-prefix property; check robots.txt and a few URL inspections
 - rollback: keep the old shared hosting live for 30 days; steps to point DNS back in 2 minutes
 - first 48 hours watch list: 404 log, Sentry, /go/ click counts vs old site, network dashboards
 Commit as "T-41 launch plan".

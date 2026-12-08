@@ -18,11 +18,11 @@
 
 ```
 Set up backups with spatie/laravel-backup:
-- nightly at 02:30 IST: Postgres dump + storage/app/public (logos, uploads) to Backblaze B2
+- nightly at 02:30 IST: MySQL dump (mysqldump --single-transaction) + storage/app/public (logos, uploads) to Backblaze B2
   (S3 driver), encrypted with a password from env
 - keep 7 daily, 4 weekly, 6 monthly; health check emails me if the newest backup is older than
   26 hours or larger/smaller than expected
-- also enable Coolify's own scheduled Postgres backup to the same bucket as a second copy
+- also enable Coolify's own scheduled MySQL backup to the same bucket as a second copy
 - write a restore runbook in docs/operations.md and a command app:restore-drill that restores the
   latest backup into a scratch database and counts rows in key tables
 Run the drill on staging and show me the output. Commit as "T-39 backups".

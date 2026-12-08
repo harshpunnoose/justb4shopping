@@ -17,6 +17,7 @@
 **Model:** Sonnet · **Depends on:** T-23 · **Touches:** `app/Livewire/ReviewForm.php`, `app/Filament/Resources/ReviewResource.php`, `app/Models/User.php`
 
 ```
+Reviews UI follows docs/DESIGN.md section 7, product page item 7.
 Add visitor accounts and reviews:
 - simple sign-up/login for visitors (email + password, Google login via Socialite), email
   verification; separate from admin access

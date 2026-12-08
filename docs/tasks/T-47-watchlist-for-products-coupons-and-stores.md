@@ -17,6 +17,7 @@
 **Model:** Sonnet · **Depends on:** T-44, T-25 · **Touches:** `app/Models/WatchlistItem.php`, `app/Livewire/WatchButton.php`, `resources/views/account/watchlist.blade.php`
 
 ```
+UI follows docs/DESIGN.md (watchlist heart in header and cards, Saved tab in bottom nav).
 Replace the simple wishlist idea with a general watchlist:
 - watchlist_items (user, watchable morph: product, store, coupon category, later flight_route
   and hotel_city, target_price nullable, notify_on json, created_at); limit per user in settings

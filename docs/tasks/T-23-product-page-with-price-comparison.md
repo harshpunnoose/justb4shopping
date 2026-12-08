@@ -17,7 +17,9 @@
 **Model:** Sonnet · **Depends on:** T-21, T-15 · **Touches:** `resources/views/pages/product.blade.php`, `app/Actions/Pricing/EffectivePrice.php`
 
 ```
-Build /p/{slug} product page:
+Follow docs/DESIGN.md section 7 (Product compare page, incl. mobile sticky buy bar) and 6 (x-price).
+Build /{cc}/p/{slug} product page (offers, coupons and prices from the current country only;
+prices in its currency via Money::format):
 - gallery, key specs, brand, category breadcrumbs
 - price comparison table: store, price, MRP, discount %, stock, delivery note, best applicable
   coupon, "effective price" after coupon (Action EffectivePrice: apply coupon rules incl. minimum

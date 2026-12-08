@@ -17,6 +17,7 @@
 **Model:** Sonnet · **Depends on:** T-44, T-23 · **Touches:** `app/Actions/Pricing/PriceInsight.php`, `app/Livewire/PriceHistoryChart.php`, `resources/views/components/buy-tag.blade.php`
 
 ```
+UI follows docs/DESIGN.md (sections 6 badges, 7 product page item 5, 9 chart colours).
 Extend the T-23 price history into a price insight feature:
 - chart with 30 / 90 / 365-day and "all" ranges (ranges shown come from settings), lowest price
   per day across stores plus one line per store on toggle; mark all-time low, average and today

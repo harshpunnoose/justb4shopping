@@ -16,16 +16,18 @@
 
 **Model:** Sonnet · **Depends on:** T-01 · **Touches:** `compose.yaml`, `.env.example`, `config/scout.php`
 
-**Goal:** one command starts Postgres 17 (with pgvector), Redis and Meilisearch locally.
+**Goal:** one command starts MySQL 8.4, Redis and Meilisearch locally.
 
-**Steps:** install Laravel Sail with pgsql, redis, meilisearch, mailpit; swap the Postgres image for `pgvector/pgvector:pg17`; install Scout and Horizon; document start commands.
+**Steps:** install Laravel Sail with mysql, redis, meilisearch, mailpit; pin the MySQL image to `mysql:8.4`; install Scout and Horizon; document start commands.
 
 ```
 Set up local development with Laravel Sail for this project:
-- services: pgsql (use image pgvector/pgvector:pg17), redis, meilisearch, mailpit
+- services: mysql (pin image mysql:8.4), redis, meilisearch, mailpit; Meilisearch on a current
+  v1.x image (vector store and /similar endpoint are needed in T-21 and T-26)
 - install laravel/scout with the meilisearch driver, and laravel/horizon
 - QUEUE_CONNECTION=redis, CACHE_STORE=redis, SESSION_DRIVER=redis in .env.example
-- add a migration that runs CREATE EXTENSION IF NOT EXISTS vector
+- config/database.php mysql connection: charset utf8mb4, collation utf8mb4_unicode_ci, strict mode on,
+  timezone +00:00 (store UTC)
 - add a "Local setup" section to README.md with exact commands (sail up -d, migrate, npm run dev)
 Run the containers, run migrations, and show me that /up returns 200 and that
 Meilisearch health returns available. Commit as "T-02 local environment".

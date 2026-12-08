@@ -17,9 +17,10 @@
 **Model:** Sonnet · **Depends on:** T-21 · **Touches:** `app/Actions/Products/SimilarProducts.php`
 
 ```
+Blocks follow docs/DESIGN.md section 7, product page item 9 (scroll-snap rows, no JS carousel).
 Add "Similar products" and "Cheaper alternatives" blocks to the product page:
-- similar: same category, closest by embedding/vector or by Meilisearch similar documents
-  (reuse whatever T-21 chose), excluding variants of the same product
+- similar: same category, closest by the Meilisearch /similar endpoint on the embedder set up
+  in T-21 (filter by category and country), excluding variants of the same product
 - cheaper alternatives: same category, lowest price at least 10% lower, similar key specs
 - computed nightly and cached per product; 6 items each, with lowest price and /go/ link
 Tests. Commit as "T-26 similar products".

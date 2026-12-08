@@ -17,6 +17,7 @@
 **Model:** Sonnet · **Depends on:** T-44, T-13, Upstox developer app (manual)
 
 ```
+UI follows docs/DESIGN.md section 7 (IPO: table on desktop, cards on mobile, status badges).
 Add an IPO section using the Upstox IPO API (key from env): upcoming, open, closed and listed IPOs
 (mainboard and SME) with dates, price band, lot size and live subscription where available; sync
 job every 2 hours on open days, daily otherwise; pages /ipo and /ipo/{slug} with SEO and FAQ schema.

@@ -16,7 +16,7 @@
 
 **Model:** Opus · **Depends on:** T-06, T-11; old site backup (manual) · **Touches:** `app/Console/Commands/Migrate/*`, `database/legacy/` (git-ignored), `docs/migration.md`
 
-**Goal:** every store, category, coupon, page and user from the old MySQL database in the new Postgres database, re-runnable as often as needed.
+**Goal:** every store, category, coupon, page and user from the old MySQL database in the new MySQL 8.4 database, re-runnable as often as needed.
 
 **Tip:** this can run earlier (right after T-11) if you want real data while building pages.
 
@@ -29,6 +29,7 @@ not commit). Steps:
 2. Write idempotent artisan commands app:legacy-import {--only=stores,categories,coupons,
    pages,users} that map IDs (legacy_id columns), convert encodings to UTF-8, clean HTML,
    download and convert store logos to WebP, and keep old slugs.
+   Everything imported belongs to India (country in).
 3. Old admin users are NOT migrated as admins (they must be recreated with 2FA).
 4. Produce a report: counts old vs new per entity and a list of failed rows.
 Write docs/migration.md. Tests using a tiny SQLite fixture of legacy rows.

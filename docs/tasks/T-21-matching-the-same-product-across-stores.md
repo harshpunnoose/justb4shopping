@@ -22,9 +22,12 @@
 Implement product matching in steps, cheapest first:
 1. exact identifier (EAN/GTIN, model number normalised, ASIN/FSN map)
 2. rules: same brand + normalised model number + key variant attributes (storage, colour, size)
-3. pgvector similarity on title embeddings (generate with a small open-source model via an
-   ONNX/HTTP service OR store titles only and use Meilisearch similarity; pick the cheaper option
-   for a single 8 GB VPS and explain why) with a threshold: above 0.92 auto-match,
+3. vector similarity on title embeddings held in Meilisearch (MySQL Community has no vector
+   distance search, so Meilisearch is the vector store): configure an embedder on the products
+   index (built-in huggingFace embedder with a small multilingual model such as
+   multilingual-e5-small running on the VPS CPU, OR userProvided vectors from a small ONNX/HTTP
+   service; pick the cheaper option for a single 8 GB VPS and explain why), then query with
+   hybrid search / the /similar endpoint. MySQL keeps only the match decisions. Threshold: above 0.92 auto-match,
    0.80 to 0.92 goes to a review queue, below creates a new product
 - Filament "Match queue" page: side-by-side candidates, Approve, Reject, Create new, with keyboard
   shortcuts so I can clear 100 items quickly

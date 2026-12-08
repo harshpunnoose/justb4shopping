@@ -17,6 +17,7 @@
 **Model:** Haiku · **Depends on:** T-11, T-12, T-44
 
 ```
+UI follows docs/DESIGN.md section 7 (Offer hubs) and section 6 cards.
 Add a "vertical" field to stores and deals (shopping, travel, bus, cab, food, quick_commerce,
 recharge, finance) and hub pages /offers/{vertical} reusing the existing store and coupon
 components, with their own SEO templates and FAQ blocks. Add an EarnKaroDriver following

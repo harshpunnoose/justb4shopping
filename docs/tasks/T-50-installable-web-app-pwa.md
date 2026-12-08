@@ -17,7 +17,8 @@
 **Model:** Sonnet · **Depends on:** T-48
 
 ```
-Make the public site an installable PWA: manifest, icons, extend public/sw.js from T-48 with
+Use the palette and icons from docs/DESIGN.md for the manifest and splash.
+Make the public site an installable PWA: manifest (start_url / so the country rules apply), icons, extend public/sw.js from T-48 with
 Workbox: offline fallback page and stale-while-revalidate for listing pages, never caching /go/,
 /account or admin. Install prompt shown after the second visit (setting). Lighthouse PWA checks
 pass. Commit as "T-50 pwa".

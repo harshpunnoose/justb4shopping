@@ -22,8 +22,8 @@ Raise confidence before launch:
 - Pest browser tests (Pest 4 browser plugin with Playwright) for the money paths: search ->
   product -> Buy -> /go/ redirect; store page -> Show code -> redirect; admin login with 2FA;
   coupon CSV import; finance P&L page loads
-- a smoke test command app:smoke {url} that hits 20 key URLs and checks status, title and
-  canonical; used after each deploy
+- a smoke test command app:smoke {url} that hits 20 key URLs (including /, /in/, /?choose=1,
+  /sitemap.xml and /in/sitemap.xml) and checks status, title, canonical and hreflang; used after each deploy
 - add browser tests to CI (separate job, can be slower)
 Commit as "T-37 tests".
 ```

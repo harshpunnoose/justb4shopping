@@ -17,16 +17,21 @@
 **Model:** Opus · **Depends on:** T-65, T-29 · You choose the country first (the source map suggests UAE, Singapore, Malaysia or Indonesia).
 
 ```
-Turn on multi-country for <COUNTRY>: URL scheme (subfolder /ae/ recommended for SEO, explain
-the trade-off and how it combines with the /hi/ language prefix), country detection from
-CF-IPCountry with a switcher (no forced redirects for bots), per-country stores, networks
-(add drivers for the networks that cover it, e.g. Admitad, Involve Asia, Impact, Awin, following
-docs/affiliate.md), currency formatting, hreflang alternates and per-country sitemaps,
-country-scoped Meilisearch filter, per-country feature switches from T-44, finance reports split
-by country and currency with INR conversion at a stored daily rate. Tests.
+Launch <COUNTRY> (code <cc>) on the multi-country foundation that already exists since the MVP
+(docs/COUNTRIES.md: /{cc}/ prefix, root chooser and detection, switcher, hreflang, per-country
+sitemaps, launch checklist). This task adds what a second live country needs:
+- per-country stores, networks (add drivers for the networks that cover it, e.g. Admitad, Involve
+  Asia, Impact, Awin, following docs/affiliate.md), legal pages and SEO defaults for <cc>
+- exchange_rates filled daily from a free source; finance reports split by country and currency
+  with INR conversion at the stored daily rate
+- cross-country price view on product pages (docs/COUNTRIES.md section 7)
+- per-country feature switches from T-44 reviewed for <cc>
+- verify hreflang pairs between /in/ and /<cc>/ for stores and products that exist in both, and
+  that the root sends visitors from <cc> to /<cc>/ once
+Run the <cc> launch checklist before setting it live. Tests.
 Commit as "T-66 multi-country".
 ```
 
 **Admin controls:** Countries (on/off), per-country feature switches, per-country networks and stores, exchange rates.
 
-**Acceptance:** /ae/ pages show AED prices and only UAE stores; hreflang pairs validate; a feature switched off for the UAE stays on for India.
+**Acceptance:** /<cc>/ pages show local-currency prices and only that country's stores; hreflang pairs validate; a visitor from <cc> lands on /<cc>/ from the root; a feature switched off for <cc> stays on for India.

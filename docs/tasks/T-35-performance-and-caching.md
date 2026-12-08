@@ -17,14 +17,17 @@
 **Model:** Sonnet · **Depends on:** T-23, T-31 · **Touches:** `config/responsecache.php`, `app/Http/Middleware/*`, `ops/cloudflare.md`
 
 ```
+Targets: the performance budgets in docs/DESIGN.md section 10.
 Make the site fast and cheap to serve on one 8 GB VPS:
-- full-page cache for anonymous visitors (responsecache) with tag-based busting on model changes
+- full-page cache for anonymous visitors (responsecache) with tag-based busting on model changes;
+  cache keys include the country; the root / and /geo are never cached (docs/COUNTRIES.md)
 - Cloudflare cache rules: cache HTML for anonymous users for 10 minutes at the edge on store,
   category and product pages (bypass when a session cookie exists), long cache for /build assets;
   write the exact rules in ops/cloudflare.md
 - database: add missing indexes found by running the slow pages with query logging; fix N+1s
   (enable Model::preventLazyLoading in non-production)
-- Postgres and PHP-FPM/OPcache tuning values for 8 GB RAM in ops/server-tuning.md
+- MySQL (innodb_buffer_pool_size, max_connections, slow query log) and PHP-FPM/OPcache tuning
+  values for 8 GB RAM in ops/server-tuning.md
 - load test with k6 script in ops/k6/ (100 virtual users, home/store/product/search/go mix)
 Report before/after p95 times. Commit as "T-35 performance".
 ```

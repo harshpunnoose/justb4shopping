@@ -17,6 +17,7 @@
 **Model:** Sonnet · **Depends on:** T-46, T-28, T-29, T-24
 
 ```
+UI follows docs/DESIGN.md sections 6, 7 and 10.
 Generate SEO pages from price data:
 - page_rules (category, price steps e.g. 10000,15000,20000,30000, filters json e.g. brand or
   spec, min products default 5, max products 10, ranking weights: rating, discount, price

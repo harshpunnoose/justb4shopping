@@ -19,13 +19,22 @@
 **Goal:** a fast, mobile-first shell (header, search box, menus, footer) used by every public page.
 
 ```
+Follow docs/DESIGN.md (sections 2 to 6, 9 to 11) for tokens, palette, font, components and budgets.
+Use Tailwind 4 @theme tokens + Mary UI 2/daisyUI 5 (confirm Tailwind 4 support first) for interactive
+pieces; own Blade components for cards; add the mobile bottom navigation, the search box with
+suggestions shell, dark mode without flash, and a fixed-size skeleton component.
 Build the public site layout with Tailwind 4, Blade components and Alpine (no heavy JS):
 - layouts/app.blade.php with header (logo, search box, Stores, Categories, Deals, Coupons),
   mobile menu, footer (about, contact, privacy, terms, affiliate disclosure), dark mode toggle
 - reusable Blade components: x-card, x-coupon-card, x-deal-card, x-store-logo, x-badge,
   x-button, x-breadcrumbs, x-pagination, x-empty-state
 - a <x-seo> component that sets title, meta description, canonical, Open Graph and Twitter tags
-- Indian number and rupee formatting helper (₹1,23,456)
+- Money::format() helper driven by the current country's currency and locale (Indian
+  grouping ₹1,23,456 for INR); never hard-code ₹ in views
+- country switcher in the header (flag + code button opening a list of live countries) and a
+  "Country: India (INR) · Change" link in the footer, links built with route() so the
+  {country} prefix is filled by URL defaults (docs/COUNTRIES.md section 3, DESIGN.md section 5)
+- a reserved slot for the "Looks like you're in X" country banner (no layout shift)
 - Lighthouse-friendly: system font stack or one self-hosted font, lazy images, no layout shift
 Create a /styleguide route (local and staging only) that shows every component.
 Commit as "T-09 layout".

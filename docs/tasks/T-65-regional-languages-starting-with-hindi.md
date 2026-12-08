@@ -17,8 +17,10 @@
 **Model:** Opus · **Depends on:** T-28, T-44, T-60
 
 ```
-Add multi-language support with Hindi first. Plan the URL scheme first (I expect /hi/ prefix,
-English stays at the root) and explain the SEO trade-off.
+Fonts: docs/DESIGN.md section 4 (Noto Sans Devanagari only on /in/hi/ pages).
+Add multi-language support with Hindi first. URL scheme: the language goes after the country,
+/in/hi/... (English has no language segment, docs/COUNTRIES.md section 1); hreflang hi-IN next to
+en-IN. Explain any SEO trade-off before coding.
 - UI strings in lang/{locale}.json via __(); content fields (store description, category intro,
   page bodies, festival text, SEO fields, FAQ) translatable with spatie/laravel-translatable;
   product names stay as the store gives them
@@ -30,11 +32,11 @@ English stays at the root) and explain the SEO trade-off.
   "Draft with AI" for missing strings and content fields using the T-24 client in batch; drafts
   go to the "Translations" approval queue
 - message templates (T-44) get a locale, and users can pick their message language
-- Devanagari font subset loaded only on /hi/ pages; check Core Web Vitals stay green
+- Devanagari font subset loaded only on /in/hi/ pages; check Core Web Vitals stay green
 Feature key locale_hi. Tests for routing, fallback, hreflang and the noindex rule.
 Commit as "T-65 hindi".
 ```
 
 **Admin controls:** Languages (on/off, default), Translations editor, missing strings list, AI translation drafts queue, per-locale templates.
 
-**Acceptance:** /hi/ shows the home page in Hindi with hreflang pairs; an untranslated store page in Hindi is noindex; turning Hindi off removes the /hi/ routes and sitemap.
+**Acceptance:** /in/hi/ shows the home page in Hindi with hreflang pairs; an untranslated store page in Hindi is noindex; turning Hindi off removes the /in/hi/ routes and sitemap.

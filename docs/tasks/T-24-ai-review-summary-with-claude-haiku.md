@@ -21,6 +21,7 @@
 **Note:** scraped review text from Amazon or Flipkart is a legal risk and is skipped at launch. The summary uses your own users' reviews (T-25), the product's specs, and the rating count and average where a store API provides them.
 
 ```
+Show the summary as the AI summary card in docs/DESIGN.md section 7, product page item 6.
 Add AI review summaries using the Anthropic PHP SDK and the model claude-haiku-5-5:
 - app/AI/ReviewSummariser builds a prompt from: product specs, up to 50 of our own approved
   reviews, and store rating averages if available; asks for JSON: summary (max 60 words),

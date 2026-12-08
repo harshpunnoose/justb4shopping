@@ -21,6 +21,7 @@
 **Steps:** install Filament 4; panel path from `ADMIN_PATH` env; enforce app-based (TOTP) multi-factor auth with recovery codes; only users with `is_admin` can enter; login rate limit; session timeout; strong password rule; artisan command to create the first admin.
 
 ```
+Admin look: follow docs/DESIGN.md section 8 (Filament custom theme, palette, Inter, dark mode, nav groups).
 Install Filament 4 and build the admin panel with security as the priority:
 - panel path read from env ADMIN_PATH (e.g. a random word), not /admin; /admin returns 404
 - enable Filament's built-in app authentication (TOTP) multi-factor auth and make it REQUIRED:

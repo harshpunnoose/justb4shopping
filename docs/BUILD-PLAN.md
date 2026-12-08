@@ -1,4 +1,4 @@
-<!-- Export of https://claude.ai/artifact/95vbuYtWntEWjdnjRt7vPY on 7 Dec 2026. The online doc is the source; per-task copies are in docs/tasks/. -->
+<!-- Export of https://claude.ai/artifact/95vbuYtWntEWjdnjRt7vPY on 7 Dec 2026. The online doc is the source; per-task copies are in docs/tasks/. Local changes after export: 7 Dec 2026 country subdirectories (docs/COUNTRIES.md) built into T-06, T-09, T-10, T-12, T-14, T-18, T-22, T-23, T-28 to T-32, T-34, T-35, T-37, T-41, T-44, T-50, T-63, T-65, T-66; the local files now win over the online doc for these. -->
 # JustB4Shopping build plan: task-by-task Claude Code prompts
 
 Nov 28, 2026 · @Harsh
@@ -140,7 +140,8 @@ Phase 0 ends with an empty Laravel app deployed to a staging URL on your VPS, wi
 Create a new Laravel 12 project named justb4shopping in the current folder using
 Composer, with Pest as the test framework and no starter kit. Then:
 - set APP_NAME=JustB4Shopping, APP_TIMEZONE=Asia/Kolkata, APP_LOCALE=en_IN in .env.example and config
-- use PostgreSQL as the default DB connection in .env.example (DB_DATABASE=justb4shopping)
+- use MySQL as the default DB connection in .env.example (DB_CONNECTION=mysql, DB_DATABASE=justb4shopping,
+  utf8mb4 / utf8mb4_unicode_ci)
 - add a sensible .editorconfig and confirm .env is git-ignored
 - create README.md with one paragraph describing the project (Indian price comparison,
   coupons and deals site with affiliate redirects)
@@ -154,16 +155,18 @@ Show me the final git log and the output of php artisan about.
 
 **Model:** Sonnet · **Depends on:** T-01 · **Touches:** `compose.yaml`, `.env.example`, `config/scout.php`
 
-**Goal:** one command starts Postgres 17 (with pgvector), Redis and Meilisearch locally.
+**Goal:** one command starts MySQL 8.4, Redis and Meilisearch locally.
 
-**Steps:** install Laravel Sail with pgsql, redis, meilisearch, mailpit; swap the Postgres image for `pgvector/pgvector:pg17`; install Scout and Horizon; document start commands.
+**Steps:** install Laravel Sail with mysql, redis, meilisearch, mailpit; pin the MySQL image to `mysql:8.4`; install Scout and Horizon; document start commands.
 
 ```
 Set up local development with Laravel Sail for this project:
-- services: pgsql (use image pgvector/pgvector:pg17), redis, meilisearch, mailpit
+- services: mysql (pin image mysql:8.4), redis, meilisearch, mailpit; Meilisearch on a current
+  v1.x image (vector store and /similar endpoint are needed in T-21 and T-26)
 - install laravel/scout with the meilisearch driver, and laravel/horizon
 - QUEUE_CONNECTION=redis, CACHE_STORE=redis, SESSION_DRIVER=redis in .env.example
-- add a migration that runs CREATE EXTENSION IF NOT EXISTS vector
+- config/database.php mysql connection: charset utf8mb4, collation utf8mb4_unicode_ci, strict mode on,
+  timezone +00:00 (store UTC)
 - add a "Local setup" section to README.md with exact commands (sail up -d, migrate, npm run dev)
 Run the containers, run migrations, and show me that /up returns 200 and that
 Meilisearch health returns available. Commit as "T-02 local environment".
@@ -177,12 +180,12 @@ Meilisearch health returns available. Commit as "T-02 local environment".
 
 **Goal:** every later session follows the same rules, and GitHub blocks broken code.
 
-**Steps:** write CLAUDE.md; add Pint, Larastan level 6, Pest arch tests; GitHub Actions running lint, static analysis and tests against Postgres and Redis services; install Laravel Boost MCP.
+**Steps:** write CLAUDE.md; add Pint, Larastan level 6, Pest arch tests; GitHub Actions running lint, static analysis and tests against MySQL 8.4 and Redis services; install Laravel Boost MCP.
 
 ```
 Create the project rules and quality gates:
 1. CLAUDE.md at the repo root with: stack (Laravel 12, Blade, Livewire 3, Alpine, Tailwind 4,
-   Filament 4 admin, Postgres 17 + pgvector, Meilisearch via Scout, Redis + Horizon,
+   Filament 4 admin, MySQL 8.4 LTS, Meilisearch via Scout, Redis + Horizon,
    Claude Haiku via the Anthropic PHP SDK); rules: business logic in app/Actions single-purpose
    classes, thin controllers and Livewire components, money stored as integer paise,
    all times stored UTC and shown in Asia/Kolkata, every feature has Pest tests,
@@ -192,7 +195,7 @@ Create the project rules and quality gates:
 3. Install laravel/pint (Laravel preset), larastan/larastan at level 6, and Pest arch tests
    (no dd/dump, Actions are final, controllers don't use DB facade).
 4. composer scripts: test, lint, analyse.
-5. .github/workflows/ci.yml: on push and pull_request, PHP 8.3, Postgres (pgvector image) and
+5. .github/workflows/ci.yml: on push and pull_request, PHP 8.3, MySQL 8.4 and
    Redis services, run composer lint -- --test, composer analyse, composer test, npm ci && npm run build.
 6. Install laravel/boost as a dev dependency and run its installer for Claude Code.
 Make CI pass, commit as "T-03 rules and CI", push, and show me the Actions run result.
@@ -229,7 +232,7 @@ Cloudflare-proxied subdomain coolify.justb4shopping.com for it. Commit as "T-04 
 
 **Goal:** every push to `main` auto-deploys to `staging.justb4shopping.com`, protected by a password.
 
-**Steps:** Coolify resources for Postgres (pgvector), Redis, Meilisearch; app from GitHub with build and release commands (`migrate --force`, caches); Horizon and scheduler as separate processes; Cloudflare DNS, Full (strict) SSL; trust Cloudflare proxies; basic-auth or Cloudflare Access on staging; `noindex` header on staging.
+**Steps:** Coolify resources for MySQL 8.4, Redis, Meilisearch; app from GitHub with build and release commands (`migrate --force`, caches); Horizon and scheduler as separate processes; Cloudflare DNS, Full (strict) SSL; trust Cloudflare proxies; basic-auth or Cloudflare Access on staging; `noindex` header on staging.
 
 ```
 Prepare this app to deploy on Coolify behind Cloudflare and write ops/coolify.md with click-by-click
@@ -238,7 +241,7 @@ steps for me. Needed:
   a node stage, non-root user; health check on /up
 - post-deploy commands: php artisan migrate --force, optimize, filament:optimize
 - separate Coolify services for: web, horizon worker, scheduler (schedule:work)
-- Postgres 17 with pgvector image, Redis, Meilisearch, all on the private network, no public ports
+- MySQL 8.4 (Coolify one-click database), Redis, Meilisearch, all on the private network, no public ports
 - trust Cloudflare proxy IPs so request()->ip() is the real visitor IP (CF-Connecting-IP)
 - middleware that adds X-Robots-Tag: noindex when APP_ENV is not production
 - list every environment variable Coolify needs, with which are secrets
@@ -265,8 +268,18 @@ Core tables: `countries`, `currencies`, `stores`, `categories` (nested), `affili
 ```
 Design and implement the database schema for the JustB4Shopping MVP. Think it through first
 and show me the plan before writing migrations. Requirements:
-- multi-country from day one: country_id on stores, coupons, deals, offers; currency on money
+- multi-country from day one, following docs/COUNTRIES.md: countries table (code, name, flag,
+  currency, locale, timezone, default language, status draft|admins_only|live, launched_at, SEO
+  defaults, legal entity text); country_id on stores, coupons, deals, offers, pages, banners,
+  redirects, clicks; slugs unique per country (UNIQUE country_id + slug); products stay global;
+  currency code next to every money column; exchange_rates (date, currency, rate_to_inr), empty
+  for now; country_launch_waitlist (country code, email, created_at); clicks store site
+  country_id and visitor_country (CF-IPCountry)
 - money as integer minor units (paise) with a currency code column
+- MySQL 8.4 rules: utf8mb4; json columns (not jsonb); no partial indexes (use a generated
+  column + index instead); every upsert target needs a real UNIQUE index (MySQL upserts use
+  ON DUPLICATE KEY on any unique key); dateTime (not timestamp) for far-future dates such as
+  expires_at to avoid the 2038 limit; uuid columns as char(36) or ULIDs
 - stores: name, slug, logo, homepage URL, description, is_active, SEO fields
 - categories: nested (parent_id), slug, SEO fields; pivot store_category
 - affiliate_networks: name, code (cuelinks, admitad, vcommission, inrdeals, amazon, flipkart,
@@ -281,9 +294,10 @@ and show me the plan before writing migrations. Requirements:
 - conversions: network_id, external_id unique, click uuid (sub_id), order amount, commission,
   status (pending/approved/rejected/paid), dates
 - payouts, expenses (category, amount, date, note, attachment), reviews, review_summaries,
-  pages (CMS), redirects (old_path, new_path, code), settings (key/value)
-Add models with relationships and casts, factories for every model, a DemoSeeder with 20 stores
-and 200 coupons, and docs/schema.md. Add Pest tests for key relationships. Commit as "T-06 schema".
+  pages (CMS, per country: privacy, terms, affiliate disclosure, cookies, plus global about and
+  contact with country_id null), redirects (old_path, new_path, code), settings (key/value)
+Add models with relationships and casts, factories for every model, a DemoSeeder with India live,
+20 stores and 200 coupons, and docs/schema.md. Add Pest tests for key relationships. Commit as "T-06 schema".
 ```
 
 **Acceptance:** `sail artisan migrate:fresh --seed` succeeds, `docs/schema.md` exists, tests pass.
@@ -297,6 +311,7 @@ and 200 coupons, and docs/schema.md. Add Pest tests for key relationships. Commi
 **Steps:** install Filament 4; panel path from `ADMIN_PATH` env; enforce app-based (TOTP) multi-factor auth with recovery codes; only users with `is_admin` can enter; login rate limit; session timeout; strong password rule; artisan command to create the first admin.
 
 ```
+Admin look: follow docs/DESIGN.md section 8 (Filament custom theme, palette, Inter, dark mode, nav groups).
 Install Filament 4 and build the admin panel with security as the priority:
 - panel path read from env ADMIN_PATH (e.g. a random word), not /admin; /admin returns 404
 - enable Filament's built-in app authentication (TOTP) multi-factor auth and make it REQUIRED:
@@ -338,13 +353,22 @@ Tests for each. Update docs/PROGRESS.md. Commit as "T-08 roles and audit".
 **Goal:** a fast, mobile-first shell (header, search box, menus, footer) used by every public page.
 
 ```
+Follow docs/DESIGN.md (sections 2 to 6, 9 to 11) for tokens, palette, font, components and budgets.
+Use Tailwind 4 @theme tokens + Mary UI 2/daisyUI 5 (confirm Tailwind 4 support first) for interactive
+pieces; own Blade components for cards; add the mobile bottom navigation, the search box with
+suggestions shell, dark mode without flash, and a fixed-size skeleton component.
 Build the public site layout with Tailwind 4, Blade components and Alpine (no heavy JS):
 - layouts/app.blade.php with header (logo, search box, Stores, Categories, Deals, Coupons),
   mobile menu, footer (about, contact, privacy, terms, affiliate disclosure), dark mode toggle
 - reusable Blade components: x-card, x-coupon-card, x-deal-card, x-store-logo, x-badge,
   x-button, x-breadcrumbs, x-pagination, x-empty-state
 - a <x-seo> component that sets title, meta description, canonical, Open Graph and Twitter tags
-- Indian number and rupee formatting helper (₹1,23,456)
+- Money::format() helper driven by the current country's currency and locale (Indian
+  grouping ₹1,23,456 for INR); never hard-code ₹ in views
+- country switcher in the header (flag + code button opening a list of live countries) and a
+  "Country: India (INR) · Change" link in the footer, links built with route() so the
+  {country} prefix is filled by URL defaults (docs/COUNTRIES.md section 3, DESIGN.md section 5)
+- a reserved slot for the "Looks like you're in X" country banner (no layout shift)
 - Lighthouse-friendly: system font stack or one self-hosted font, lazy images, no layout shift
 Create a /styleguide route (local and staging only) that shows every component.
 Commit as "T-09 layout".
@@ -357,6 +381,13 @@ Commit as "T-09 layout".
 **Model:** Sonnet · **Depends on:** T-06, T-08 · **Touches:** `app/Filament/Resources/*`
 
 ```
+Add a brand colour field (hex, colour picker) to Store and Category, used by docs/DESIGN.md cards and tiles.
+Follow docs/COUNTRIES.md sections 2, 5 and 6 for countries.
+Country resource: code, name, flag, currency, locale, timezone, default language, status
+(draft/admins_only/live), SEO defaults, legal entity text, and a launch checklist panel; status can
+become live only when every checklist item passes (super admin override with a reason, audited).
+Add a country selector in the admin top bar that pre-filters country-scoped tables.
+AffiliateNetwork gets a "countries served" multi-select. Seed India (in, INR, en_IN, Asia/Kolkata).
 Create Filament resources for Country, Store, Category (tree, drag to reorder), AffiliateNetwork
 (credentials form with password fields, never shown back in full) and NetworkProgram (as a
 relation manager on Store). Store form: logo upload (WebP conversion via spatie/laravel-medialibrary),
@@ -365,7 +396,7 @@ active, network) and bulk activate/deactivate. Respect Shield permissions. Tests
 edit of each. Commit as "T-10 admin catalog".
 ```
 
-**Acceptance:** you can add a store with a logo and two network programs, and edit a category tree.
+**Acceptance:** you can add a store with a logo and two network programs, and edit a category tree; India cannot be set to live while its checklist has failing items.
 
 ### T-11 · Admin: coupons and deals
 
@@ -387,20 +418,37 @@ Commit as "T-11 admin coupons".
 **Model:** Sonnet · **Depends on:** T-09, T-11 · **Touches:** `routes/web.php`, `app/Http/Controllers/*`, `resources/views/pages/*`
 
 ```
-Build the public pages using the T-09 components:
-- / home: top deals, trending coupons, popular stores, categories grid
-- /stores (A-Z index) and /{store-slug}-coupons (store page: coupons and deals, store info,
-  FAQ block, related stores)
-- /category/{slug} with child categories and coupons
-- /deals and /coupons listing with filters (category, store, discount) via Livewire, paginated
+Follow docs/DESIGN.md section 7 (Home, Store, Category, Listings) and section 6 cards.
+Follow docs/COUNTRIES.md sections 1 to 3 (country prefix, CountryContext, root page rules).
+First build the country foundation:
+- Route::prefix('{country}') group with a cached where-constraint from the countries table,
+  SetCountry middleware (CountryContext singleton, country() helper, URL::defaults), draft = 404,
+  admins_only = admins only with noindex and a preview bar; BelongsToCountry trait + global scope
+- root / : crawler -> chooser page (200); ?choose=1 -> chooser; jb_country cookie for a live
+  country -> 302 /{cc}/; detected live country (CF-IPCountry, GEO_FAKE_COUNTRY locally) -> 302
+  and set cookie; else chooser with "not in {country} yet" and a notify-me email box; root is
+  Cache-Control private, no-store
+- /switch-country/{cc}?to= sets the cookie and 302s (only same-site paths allowed in to)
+- GET /geo (no-store JSON: detected country, live or not, suggested URL) and the dismissible
+  "Looks like you're in X" banner on deep pages, never shown to crawlers
+- global /about and /contact; per-country /{cc}/privacy, /terms, /affiliate-disclosure, /cookies
+  from the pages table
+Then build the public pages using the T-09 components, all under /{country}/:
+- /{cc}/ country home: top deals, trending coupons, popular stores, categories grid
+- /{cc}/stores (A-Z index) and /{cc}/{store-slug}-coupons (store page: coupons and deals, store
+  info, FAQ block, related stores)
+- /{cc}/category/{slug} with child categories and coupons
+- /{cc}/deals and /{cc}/coupons listing with filters (category, store, discount) via Livewire, paginated
 - coupon "Show code" interaction: reveals code, copies it, and opens the store through
   /go/coupon/{id} in a new tab (route can be a stub until T-14)
 - 404 page with search
 All pages server-rendered, cached with spatie/laravel-responsecache (cleared when the model
-changes). Feature tests for each route. Commit as "T-12 public pages".
+changes). Response cache keys include the country. Feature tests for each route and for every root
+decision branch (crawler, cookie, detected live, detected not live, unknown).
+Commit as "T-12 public pages".
 ```
 
-**Acceptance:** with demo data, every page loads under 300 ms on staging and works on a phone.
+**Acceptance:** with demo data, every page loads under 300 ms on staging and works on a phone; `/` redirects you to `/in/` once and remembers it, `/?choose=1` shows the chooser, and a crawler user agent gets the chooser with no redirect.
 
 ## Phase 1 MVP: affiliate engine (T-13 to T-17, about 1.5 weeks)
 
@@ -442,7 +490,7 @@ Implement the outbound redirect:
 - Action ResolveOutboundLink picks the NetworkProgram (for now: the first active one; ranking
   comes in T-15), builds the deeplink with a sub_id = click uuid, and returns the URL
 - Action RecordClick writes the click via a queued job (do not slow the redirect): uuid, hashed IP
-  (sha256 with app key salt), user agent, referrer, page URL, clickable morph, program, country
+  (sha256 with app key salt), user agent, referrer, page URL, clickable morph, program, site country_id and visitor country (CF-IPCountry)
 - 302 redirect with Cache-Control: no-store and X-Robots-Tag: noindex, nofollow; rel="nofollow
   sponsored" on every /go/ link in Blade (add a helper)
 - bot filter: skip recording for known bot user agents but still redirect
@@ -519,7 +567,9 @@ This block ends with a search box that finds a product and a product page listin
 ```
 Make products searchable and manageable:
 - Product uses Laravel Scout (Meilisearch): index name, brand, model number, category path,
-  key specs, lowest price, store count, rating; filterable: category, brand, price, country;
+  key specs, lowest price, store count, rating; one document per product per country
+  ({product_id}-{cc}, prices from that country's offers, docs/COUNTRIES.md section 2);
+  filterable: category, brand, price, country;
   sortable: price, popularity; typo tolerance on; synonyms file (e.g. "phone" = "mobile",
   "tv" = "television") managed from a Filament settings page
 - command app:search-sync to push index settings
@@ -581,9 +631,12 @@ AffiliateNetwork model. Fixtures and tests. Docs in docs/affiliate.md. Commit as
 Implement product matching in steps, cheapest first:
 1. exact identifier (EAN/GTIN, model number normalised, ASIN/FSN map)
 2. rules: same brand + normalised model number + key variant attributes (storage, colour, size)
-3. pgvector similarity on title embeddings (generate with a small open-source model via an
-   ONNX/HTTP service OR store titles only and use Meilisearch similarity; pick the cheaper option
-   for a single 8 GB VPS and explain why) with a threshold: above 0.92 auto-match,
+3. vector similarity on title embeddings held in Meilisearch (MySQL Community has no vector
+   distance search, so Meilisearch is the vector store): configure an embedder on the products
+   index (built-in huggingFace embedder with a small multilingual model such as
+   multilingual-e5-small running on the VPS CPU, OR userProvided vectors from a small ONNX/HTTP
+   service; pick the cheaper option for a single 8 GB VPS and explain why), then query with
+   hybrid search / the /similar endpoint. MySQL keeps only the match decisions. Threshold: above 0.92 auto-match,
    0.80 to 0.92 goes to a review queue, below creates a new product
 - Filament "Match queue" page: side-by-side candidates, Approve, Reject, Create new, with keyboard
   shortcuts so I can clear 100 items quickly
@@ -598,10 +651,11 @@ Tests with tricky examples (iPhone 16 128GB Black vs iPhone 16 256GB). Commit as
 **Model:** Sonnet · **Depends on:** T-18, T-12 · **Touches:** `app/Livewire/Search*.php`, `resources/views/pages/search.blade.php`
 
 ```
+Follow docs/DESIGN.md section 5 (search box) and section 7 (Search results).
 Build search:
 - header search box with instant suggestions (products, stores, categories) via a small JSON
   endpoint and Alpine, debounced 200 ms, keyboard navigable
-- /search?q= page as a Livewire component: results with image, lowest price, number of stores,
+- /{cc}/search?q= page as a Livewire component (always filtered to the current country): results with image, lowest price, number of stores,
   best coupon badge; facets (category, brand, price range, store, discount); sort; infinite or
   paged results; URL keeps the filters (shareable)
 - also show matching coupons and stores above the products
@@ -618,7 +672,9 @@ Tests. Commit as "T-22 search page".
 **Model:** Sonnet · **Depends on:** T-21, T-15 · **Touches:** `resources/views/pages/product.blade.php`, `app/Actions/Pricing/EffectivePrice.php`
 
 ```
-Build /p/{slug} product page:
+Follow docs/DESIGN.md section 7 (Product compare page, incl. mobile sticky buy bar) and 6 (x-price).
+Build /{cc}/p/{slug} product page (offers, coupons and prices from the current country only;
+prices in its currency via Money::format):
 - gallery, key specs, brand, category breadcrumbs
 - price comparison table: store, price, MRP, discount %, stock, delivery note, best applicable
   coupon, "effective price" after coupon (Action EffectivePrice: apply coupon rules incl. minimum
@@ -643,6 +699,7 @@ EffectivePrice with several coupon types. Commit as "T-23 product page".
 **Note:** scraped review text from Amazon or Flipkart is a legal risk and is skipped at launch. The summary uses your own users' reviews (T-25), the product's specs, and the rating count and average where a store API provides them.
 
 ```
+Show the summary as the AI summary card in docs/DESIGN.md section 7, product page item 6.
 Add AI review summaries using the Anthropic PHP SDK and the model claude-haiku-5-5:
 - app/AI/ReviewSummariser builds a prompt from: product specs, up to 50 of our own approved
   reviews, and store rating averages if available; asks for JSON: summary (max 60 words),
@@ -665,6 +722,7 @@ Tests with a faked HTTP client. API key from ANTHROPIC_API_KEY. Commit as "T-24 
 **Model:** Sonnet · **Depends on:** T-23 · **Touches:** `app/Livewire/ReviewForm.php`, `app/Filament/Resources/ReviewResource.php`, `app/Models/User.php`
 
 ```
+Reviews UI follows docs/DESIGN.md section 7, product page item 7.
 Add visitor accounts and reviews:
 - simple sign-up/login for visitors (email + password, Google login via Socialite), email
   verification; separate from admin access
@@ -684,9 +742,10 @@ Tests. Commit as "T-25 reviews".
 **Model:** Sonnet · **Depends on:** T-21 · **Touches:** `app/Actions/Products/SimilarProducts.php`
 
 ```
+Blocks follow docs/DESIGN.md section 7, product page item 9 (scroll-snap rows, no JS carousel).
 Add "Similar products" and "Cheaper alternatives" blocks to the product page:
-- similar: same category, closest by embedding/vector or by Meilisearch similar documents
-  (reuse whatever T-21 chose), excluding variants of the same product
+- similar: same category, closest by the Meilisearch /similar endpoint on the embedder set up
+  in T-21 (filter by category and country), excluding variants of the same product
 - cheaper alternatives: same category, lowest price at least 10% lower, similar key specs
 - computed nightly and cached per product; 6 items each, with lowest price and /go/ link
 Tests. Commit as "T-26 similar products".
@@ -724,6 +783,7 @@ Tests incl. status change and duplicate postbacks. Commit as "T-27 earnings impo
 **Model:** Sonnet · **Depends on:** T-12, T-23 · **Touches:** `app/Support/Seo/*`, `<x-seo>`, `routes/web.php`, `resources/views/pages/*`
 
 ```
+Follow docs/DESIGN.md section 10 (rendering, semantic HTML, Core Web Vitals budgets).
 Complete on-page SEO for all public pages:
 - unique title and meta description templates per page type with admin overrides (SEO tab),
   e.g. "{Store} Coupons & Offers {Month Year}: Up to {max}% Off" with live month
@@ -731,25 +791,32 @@ Complete on-page SEO for all public pages:
 - Open Graph and Twitter cards with an auto-generated OG image per store/product (simple template)
 - breadcrumbs on every page
 - robots.txt from a route (env aware), trailing-slash and lowercase URL normalisation with 301
-- hreflang support built in but outputting only en-IN for now (Phase 2 adds countries)
+- country rules from docs/COUNTRIES.md section 4: every /{cc}/ page self-canonical; an
+  HreflangResolver that returns the same page in other live countries only when it exists and is
+  indexable there (language-country codes, en-IN now); x-default to / on the home cluster only;
+  the root chooser page indexable with its own title and text; /switch-country and /geo noindex
+  and disallowed in robots.txt; GA4/Plausible gets a site_country dimension
 - internal linking: related stores, categories, "popular searches" footer block
 - check Core Web Vitals: preload logo/hero, image width/height, WebP/AVIF, defer non-critical JS
 Tests asserting tags on each page type. Commit as "T-28 seo".
 ```
 
-**Acceptance:** viewing source of a store page shows correct title, canonical, OG tags; staging still has noindex.
+**Acceptance:** viewing source of a store page shows correct title, self-canonical `/in/` URL, `hreflang="en-IN"`, OG tags; `/` and `/in/` carry `x-default` to `/`; staging still has noindex.
 
 ### T-29 · Sitemaps and schema markup
 
 **Model:** Sonnet · **Depends on:** T-28, T-25 · **Touches:** `app/Console/Commands/GenerateSitemaps.php`, `app/Support/Seo/Schema/*`
 
 ```
+Follow docs/DESIGN.md section 10 (structured data rules).
 Add:
-- spatie/laravel-sitemap: sitemap index + split sitemaps (stores, categories, products, pages,
-  deals), max 10,000 URLs each, lastmod from updated_at, regenerated nightly and stored on disk,
-  served at /sitemap.xml; ping not needed (Search Console reads it)
+- spatie/laravel-sitemap, per live country (docs/COUNTRIES.md section 4): /{cc}/sitemap.xml index
+  + split sitemaps (stores, categories, products, pages, deals), max 10,000 URLs each, lastmod
+  from updated_at, hreflang alternates inside the sitemap entries; the root /sitemap.xml is an
+  index listing every live country's child sitemaps directly (indexes cannot nest); draft and
+  admins_only countries are left out; regenerated nightly and stored on disk; ping not needed (Search Console reads it)
 - JSON-LD via spatie/schema-org: Organization + WebSite with SearchAction (home), BreadcrumbList
-  (all), Product with AggregateOffer (lowPrice, highPrice, offerCount) and AggregateRating and Review
+  (all), Product with AggregateOffer (lowPrice, highPrice, offerCount, priceCurrency from the country) and AggregateRating and Review
   only from our own reviews (product), ItemList (category/listing), FAQPage (store FAQ block)
 - no fake ratings: omit rating when there are no reviews
 Validate a sample of each type against schema.org in tests (structure assertions).
@@ -762,7 +829,7 @@ Commit as "T-29 sitemaps and schema".
 
 **Model:** Opus · **Depends on:** T-06, T-11; old site backup (manual) · **Touches:** `app/Console/Commands/Migrate/*`, `database/legacy/` (git-ignored), `docs/migration.md`
 
-**Goal:** every store, category, coupon, page and user from the old MySQL database in the new Postgres database, re-runnable as often as needed.
+**Goal:** every store, category, coupon, page and user from the old MySQL database in the new MySQL 8.4 database, re-runnable as often as needed.
 
 **Tip:** this can run earlier (right after T-11) if you want real data while building pages.
 
@@ -775,6 +842,7 @@ not commit). Steps:
 2. Write idempotent artisan commands app:legacy-import {--only=stores,categories,coupons,
    pages,users} that map IDs (legacy_id columns), convert encodings to UTF-8, clean HTML,
    download and convert store logos to WebP, and keep old slugs.
+   Everything imported belongs to India (country in).
 3. Old admin users are NOT migrated as admins (they must be recreated with 2FA).
 4. Produce a report: counts old vs new per entity and a list of failed rows.
 Write docs/migration.md. Tests using a tiny SQLite fixture of legacy rows.
@@ -790,7 +858,11 @@ Commit as "T-30 legacy import".
 ```
 Keep Google rankings during the move:
 - crawl the old live site's sitemap (URL I give you: <OLD SITEMAP URL>) and the legacy DB to list
-  every old URL; map each to its new URL (store, category, coupon, page) and save in redirects
+  every old URL; map each to its new India URL under /in/ (store, category, coupon, page; the old
+  home page / is NOT redirected, it becomes the global chooser, see docs/COUNTRIES.md) and save
+  in redirects
+- safety net: an unprefixed path with no redirect row that matches a route under /in/ 301s there
+  (setting legacy_default_country, default in)
 - middleware that 301s old paths before routing (cached lookups), plus 410 for deleted coupons
 - Filament RedirectResource with CSV import/export and hit counter; a 404 log page listing
   top missing URLs with a "create redirect" action
@@ -799,7 +871,7 @@ Keep Google rankings during the move:
 Tests. Commit as "T-31 redirects".
 ```
 
-**Acceptance:** `app:check-redirects` reports 100% of old URLs resolving in one 301 hop.
+**Acceptance:** `app:check-redirects` reports 100% of old URLs resolving in one 301 hop to an `/in/` page.
 
 ### T-32 · Finance: earnings dashboard and payouts
 
@@ -813,7 +885,9 @@ Create a Filament "Finance" cluster visible only to super_admin and finance role
 - Payouts resource: network, period, amount, received date, bank reference, attached remittance
   file; mark conversions as paid when a payout is recorded; outstanding balance per network
 - export any table to CSV/XLSX (filament export action)
-- all money shown as Indian rupees with Indian digit grouping; dates in IST
+- country filter on every page (default all countries); totals in INR, per-country rows in the
+  country's currency with the INR value (INR only until T-66 adds exchange rates); Indian digit
+  grouping for INR; dates in IST
 Tests for the totals with known factory data. Commit as "T-32 finance earnings".
 ```
 
@@ -844,7 +918,7 @@ Tests for MonthlyPnl with fixed numbers including the April year boundary. Commi
 
 ```
 Add Filament dashboard widgets using existing Actions only (no new business logic):
-clicks today vs yesterday, top 10 stores by clicks (7 days), commission this month,
+a country filter (default all), clicks today vs yesterday, top 10 stores by clicks (7 days), commission this month,
 coupons expiring in 3 days, failed import runs, zero-result searches (7 days), AI spend this month.
 Add a daily 8:00 IST email to admins with the same numbers. Tests for the command.
 Commit as "T-34 dashboard".
@@ -861,14 +935,17 @@ This block ends with justb4shopping.com served by the new app, backed up nightly
 **Model:** Sonnet · **Depends on:** T-23, T-31 · **Touches:** `config/responsecache.php`, `app/Http/Middleware/*`, `ops/cloudflare.md`
 
 ```
+Targets: the performance budgets in docs/DESIGN.md section 10.
 Make the site fast and cheap to serve on one 8 GB VPS:
-- full-page cache for anonymous visitors (responsecache) with tag-based busting on model changes
+- full-page cache for anonymous visitors (responsecache) with tag-based busting on model changes;
+  cache keys include the country; the root / and /geo are never cached (docs/COUNTRIES.md)
 - Cloudflare cache rules: cache HTML for anonymous users for 10 minutes at the edge on store,
   category and product pages (bypass when a session cookie exists), long cache for /build assets;
   write the exact rules in ops/cloudflare.md
 - database: add missing indexes found by running the slow pages with query logging; fix N+1s
   (enable Model::preventLazyLoading in non-production)
-- Postgres and PHP-FPM/OPcache tuning values for 8 GB RAM in ops/server-tuning.md
+- MySQL (innodb_buffer_pool_size, max_connections, slow query log) and PHP-FPM/OPcache tuning
+  values for 8 GB RAM in ops/server-tuning.md
 - load test with k6 script in ops/k6/ (100 virtual users, home/store/product/search/go mix)
 Report before/after p95 times. Commit as "T-35 performance".
 ```
@@ -899,8 +976,8 @@ Raise confidence before launch:
 - Pest browser tests (Pest 4 browser plugin with Playwright) for the money paths: search ->
   product -> Buy -> /go/ redirect; store page -> Show code -> redirect; admin login with 2FA;
   coupon CSV import; finance P&L page loads
-- a smoke test command app:smoke {url} that hits 20 key URLs and checks status, title and
-  canonical; used after each deploy
+- a smoke test command app:smoke {url} that hits 20 key URLs (including /, /in/, /?choose=1,
+  /sitemap.xml and /in/sitemap.xml) and checks status, title, canonical and hreflang; used after each deploy
 - add browser tests to CI (separate job, can be slower)
 Commit as "T-37 tests".
 ```
@@ -929,11 +1006,11 @@ Commit as "T-38 security".
 
 ```
 Set up backups with spatie/laravel-backup:
-- nightly at 02:30 IST: Postgres dump + storage/app/public (logos, uploads) to Backblaze B2
+- nightly at 02:30 IST: MySQL dump (mysqldump --single-transaction) + storage/app/public (logos, uploads) to Backblaze B2
   (S3 driver), encrypted with a password from env
 - keep 7 daily, 4 weekly, 6 monthly; health check emails me if the newest backup is older than
   26 hours or larger/smaller than expected
-- also enable Coolify's own scheduled Postgres backup to the same bucket as a second copy
+- also enable Coolify's own scheduled MySQL backup to the same bucket as a second copy
 - write a restore runbook in docs/operations.md and a command app:restore-drill that restores the
   latest backup into a scratch database and counts rows in key tables
 Run the drill on staging and show me the output. Commit as "T-39 backups".
@@ -970,10 +1047,14 @@ live. Include:
 - T-7 days: lower Cloudflare DNS TTL; freeze coupon edits on the old site (or note to re-import)
 - create the production Coolify app (separate DB from staging), set all production env values
   (APP_ENV=production, real keys), remove noindex/basic auth for production only
+- run the India launch checklist (docs/COUNTRIES.md section 5) and set India to live
 - final run of app:legacy-import on production, app:check-redirects against production host
   override, app:search-sync, sitemaps, create admin with 2FA
 - switch the Cloudflare A record to the VPS; purge cache; run app:smoke on the live domain
-- submit sitemap in Search Console and Bing; check robots.txt and a few URL inspections
+- check the root behaviour on the live domain (from India you land on /in/ once; a crawler user
+  agent gets the chooser), and that old URLs 301 to /in/ in one hop
+- submit /sitemap.xml in Search Console and Bing, and add https://www.justb4shopping.com/in/ as
+  a URL-prefix property; check robots.txt and a few URL inspections
 - rollback: keep the old shared hosting live for 30 days; steps to point DNS back in 2 minutes
 - first 48 hours watch list: 404 log, Sentry, /go/ click counts vs old site, network dashboards
 Commit as "T-41 launch plan".
@@ -1021,7 +1102,7 @@ inactive. Audit everything. Tests. Commit as "T-43 staff accounts".
 Build the admin control center that every Phase 2 feature will plug into. Plan it first and show
 me the design before coding.
 - Feature switches with Laravel Pennant (database driver): states off / admins_only / on, optional
-  per-country override; a FeatureRegistry where each feature registers key, label, description,
+  per-country override (countries from the countries table, docs/COUNTRIES.md); a FeatureRegistry where each feature registers key, label, description,
   default state and the scheduled jobs it owns. Off hides routes/blocks (404 for routes) and makes
   its jobs skip with a log line. Blade directive @feature and middleware feature:{key}.
 - Typed settings with spatie/laravel-settings: one settings class per feature (group), rendered on
@@ -1075,6 +1156,7 @@ Commit as "T-45 coupon votes".
 **Model:** Sonnet · **Depends on:** T-44, T-23 · **Touches:** `app/Actions/Pricing/PriceInsight.php`, `app/Livewire/PriceHistoryChart.php`, `resources/views/components/buy-tag.blade.php`
 
 ```
+UI follows docs/DESIGN.md (sections 6 badges, 7 product page item 5, 9 chart colours).
 Extend the T-23 price history into a price insight feature:
 - chart with 30 / 90 / 365-day and "all" ranges (ranges shown come from settings), lowest price
   per day across stores plus one line per store on toggle; mark all-time low, average and today
@@ -1101,6 +1183,7 @@ Commit as "T-46 price insight".
 **Model:** Sonnet · **Depends on:** T-44, T-25 · **Touches:** `app/Models/WatchlistItem.php`, `app/Livewire/WatchButton.php`, `resources/views/account/watchlist.blade.php`
 
 ```
+UI follows docs/DESIGN.md (watchlist heart in header and cards, Saved tab in bottom nav).
 Replace the simple wishlist idea with a general watchlist:
 - watchlist_items (user, watchable morph: product, store, coupon category, later flight_route
   and hotel_city, target_price nullable, notify_on json, created_at); limit per user in settings
@@ -1176,7 +1259,8 @@ Register feature key alerts. Tests for each trigger and the cooldown. Commit as 
 **Model:** Sonnet · **Depends on:** T-48
 
 ```
-Make the public site an installable PWA: manifest, icons, extend public/sw.js from T-48 with
+Use the palette and icons from docs/DESIGN.md for the manifest and splash.
+Make the public site an installable PWA: manifest (start_url / so the country rules apply), icons, extend public/sw.js from T-48 with
 Workbox: offline fallback page and stale-while-revalidate for listing pages, never caching /go/,
 /account or admin. Install prompt shown after the second visit (setting). Lighthouse PWA checks
 pass. Commit as "T-50 pwa".
@@ -1195,6 +1279,7 @@ This block adds travel with fare watching, the bus, cab and food hubs, a card an
 **Model:** Sonnet · **Depends on:** T-13, T-47, T-49, Travelpayouts approval (manual)
 
 ```
+UI follows docs/DESIGN.md section 7 (Offer hubs, card offers, IPO, travel) and section 6 cards.
 Add a TravelpayoutsDriver (deeplinks with marker and sub_id) and travel pages: /flights with a
 search form (from, to, dates) that shows Travelpayouts results via their Data API (cached prices)
 with Buy through /go/, popular route landing pages (e.g. /flights/delhi-to-mumbai) generated
@@ -1216,6 +1301,7 @@ travel_flights, travel_hotels. Tests with fixtures. Commit as "T-51 travel".
 **Model:** Haiku · **Depends on:** T-11, T-12, T-44
 
 ```
+UI follows docs/DESIGN.md section 7 (Offer hubs) and section 6 cards.
 Add a "vertical" field to stores and deals (shopping, travel, bus, cab, food, quick_commerce,
 recharge, finance) and hub pages /offers/{vertical} reusing the existing store and coupon
 components, with their own SEO templates and FAQ blocks. Add an EarnKaroDriver following
@@ -1260,6 +1346,7 @@ Feature keys bank_offers, credit_cards. Tests. Commit as "T-53 card database".
 **Goal:** visitors pick the cards they own and every price shows what they will really pay after the best bank offer.
 
 ```
+UI follows docs/DESIGN.md section 7 (product buy box effective price) and section 6 (x-price).
 Extend EffectivePrice with cards:
 - "My cards" picker: search the cards table and select cards (never ask for card numbers or any
   card data, only which product they hold); saved in user_cards for logged-in users, in a cookie
@@ -1285,6 +1372,7 @@ Feature key card_price, with a per-store exclude list in settings. Commit as "T-
 **Model:** Sonnet · **Depends on:** T-44, T-13, Upstox developer app (manual)
 
 ```
+UI follows docs/DESIGN.md section 7 (IPO: table on desktop, cards on mobile, status badges).
 Add an IPO section using the Upstox IPO API (key from env): upcoming, open, closed and listed IPOs
 (mainboard and SME) with dates, price band, lot size and live subscription where available; sync
 job every 2 hours on open days, daily otherwise; pages /ipo and /ipo/{slug} with SEO and FAQ schema.
@@ -1316,6 +1404,7 @@ This block turns the price and deal data into traffic: scheduled festival hubs, 
 **Model:** Sonnet · **Depends on:** T-44, T-52, T-53
 
 ```
+UI follows docs/DESIGN.md (festival banner slot with fixed height, section 7 Home item 2).
 Add festival and sale hubs (Diwali, Big Billion Days, Great Indian Festival, IPL, Republic Day,
 End of Reason Sale and any I add):
 - festivals (name, slug, year, store nullable, starts_at, ends_at, early_access_at, countdown
@@ -1342,6 +1431,7 @@ Feature key festivals. Tests for the scheduler states. Commit as "T-56 festivals
 **Model:** Sonnet · **Depends on:** T-46, T-28, T-29, T-24
 
 ```
+UI follows docs/DESIGN.md sections 6, 7 and 10.
 Generate SEO pages from price data:
 - page_rules (category, price steps e.g. 10000,15000,20000,30000, filters json e.g. brand or
   spec, min products default 5, max products 10, ranking weights: rating, discount, price
@@ -1495,6 +1585,8 @@ This block takes the site beyond the browser tab: a public API, a browser extens
 Create /api/v1 using the existing Actions (no duplicated logic): search, product (with price
 insight and card price), offers, stores, coupons and votes, deals, categories, watchlist, alerts
 and preferences, my cards, cashback balance and orders, festivals, IPOs, auth via Sanctum tokens.
+Every content endpoint takes ?country= (default from the user's saved country, else in) and
+returns money with its currency.
 Add an endpoint for the extension: GET /api/v1/extension/lookup?url= that returns the store, the
 best coupons and cheaper offers for a product URL. API Resources, rate limits, versioning, and
 Scribe docs at /docs/api (admin only). Each endpoint respects its feature switch. Feature tests
@@ -1536,8 +1628,10 @@ Tests for the content script logic with Vitest. Commit as "T-64 extension".
 **Model:** Opus · **Depends on:** T-28, T-44, T-60
 
 ```
-Add multi-language support with Hindi first. Plan the URL scheme first (I expect /hi/ prefix,
-English stays at the root) and explain the SEO trade-off.
+Fonts: docs/DESIGN.md section 4 (Noto Sans Devanagari only on /in/hi/ pages).
+Add multi-language support with Hindi first. URL scheme: the language goes after the country,
+/in/hi/... (English has no language segment, docs/COUNTRIES.md section 1); hreflang hi-IN next to
+en-IN. Explain any SEO trade-off before coding.
 - UI strings in lang/{locale}.json via __(); content fields (store description, category intro,
   page bodies, festival text, SEO fields, FAQ) translatable with spatie/laravel-translatable;
   product names stay as the store gives them
@@ -1549,33 +1643,38 @@ English stays at the root) and explain the SEO trade-off.
   "Draft with AI" for missing strings and content fields using the T-24 client in batch; drafts
   go to the "Translations" approval queue
 - message templates (T-44) get a locale, and users can pick their message language
-- Devanagari font subset loaded only on /hi/ pages; check Core Web Vitals stay green
+- Devanagari font subset loaded only on /in/hi/ pages; check Core Web Vitals stay green
 Feature key locale_hi. Tests for routing, fallback, hreflang and the noindex rule.
 Commit as "T-65 hindi".
 ```
 
 **Admin controls:** Languages (on/off, default), Translations editor, missing strings list, AI translation drafts queue, per-locale templates.
 
-**Acceptance:** /hi/ shows the home page in Hindi with hreflang pairs; an untranslated store page in Hindi is noindex; turning Hindi off removes the /hi/ routes and sitemap.
+**Acceptance:** /in/hi/ shows the home page in Hindi with hreflang pairs; an untranslated store page in Hindi is noindex; turning Hindi off removes the /in/hi/ routes and sitemap.
 
 ### T-66 · Second country
 
 **Model:** Opus · **Depends on:** T-65, T-29 · You choose the country first (the source map suggests UAE, Singapore, Malaysia or Indonesia).
 
 ```
-Turn on multi-country for <COUNTRY>: URL scheme (subfolder /ae/ recommended for SEO, explain
-the trade-off and how it combines with the /hi/ language prefix), country detection from
-CF-IPCountry with a switcher (no forced redirects for bots), per-country stores, networks
-(add drivers for the networks that cover it, e.g. Admitad, Involve Asia, Impact, Awin, following
-docs/affiliate.md), currency formatting, hreflang alternates and per-country sitemaps,
-country-scoped Meilisearch filter, per-country feature switches from T-44, finance reports split
-by country and currency with INR conversion at a stored daily rate. Tests.
+Launch <COUNTRY> (code <cc>) on the multi-country foundation that already exists since the MVP
+(docs/COUNTRIES.md: /{cc}/ prefix, root chooser and detection, switcher, hreflang, per-country
+sitemaps, launch checklist). This task adds what a second live country needs:
+- per-country stores, networks (add drivers for the networks that cover it, e.g. Admitad, Involve
+  Asia, Impact, Awin, following docs/affiliate.md), legal pages and SEO defaults for <cc>
+- exchange_rates filled daily from a free source; finance reports split by country and currency
+  with INR conversion at the stored daily rate
+- cross-country price view on product pages (docs/COUNTRIES.md section 7)
+- per-country feature switches from T-44 reviewed for <cc>
+- verify hreflang pairs between /in/ and /<cc>/ for stores and products that exist in both, and
+  that the root sends visitors from <cc> to /<cc>/ once
+Run the <cc> launch checklist before setting it live. Tests.
 Commit as "T-66 multi-country".
 ```
 
 **Admin controls:** Countries (on/off), per-country feature switches, per-country networks and stores, exchange rates.
 
-**Acceptance:** /ae/ pages show AED prices and only UAE stores; hreflang pairs validate; a feature switched off for the UAE stays on for India.
+**Acceptance:** /<cc>/ pages show local-currency prices and only that country's stores; hreflang pairs validate; a visitor from <cc> lands on /<cc>/ from the root; a feature switched off for <cc> stays on for India.
 
 ### T-67 · Scale up when traffic grows
 

@@ -17,6 +17,7 @@
 **Model:** Sonnet · **Depends on:** T-13, T-47, T-49, Travelpayouts approval (manual)
 
 ```
+UI follows docs/DESIGN.md section 7 (Offer hubs, card offers, IPO, travel) and section 6 cards.
 Add a TravelpayoutsDriver (deeplinks with marker and sub_id) and travel pages: /flights with a
 search form (from, to, dates) that shows Travelpayouts results via their Data API (cached prices)
 with Buy through /go/, popular route landing pages (e.g. /flights/delhi-to-mumbai) generated

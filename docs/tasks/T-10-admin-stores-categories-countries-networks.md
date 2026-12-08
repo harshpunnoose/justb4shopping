@@ -17,6 +17,13 @@
 **Model:** Sonnet · **Depends on:** T-06, T-08 · **Touches:** `app/Filament/Resources/*`
 
 ```
+Add a brand colour field (hex, colour picker) to Store and Category, used by docs/DESIGN.md cards and tiles.
+Follow docs/COUNTRIES.md sections 2, 5 and 6 for countries.
+Country resource: code, name, flag, currency, locale, timezone, default language, status
+(draft/admins_only/live), SEO defaults, legal entity text, and a launch checklist panel; status can
+become live only when every checklist item passes (super admin override with a reason, audited).
+Add a country selector in the admin top bar that pre-filters country-scoped tables.
+AffiliateNetwork gets a "countries served" multi-select. Seed India (in, INR, en_IN, Asia/Kolkata).
 Create Filament resources for Country, Store, Category (tree, drag to reorder), AffiliateNetwork
 (credentials form with password fields, never shown back in full) and NetworkProgram (as a
 relation manager on Store). Store form: logo upload (WebP conversion via spatie/laravel-medialibrary),
@@ -25,4 +32,4 @@ active, network) and bulk activate/deactivate. Respect Shield permissions. Tests
 edit of each. Commit as "T-10 admin catalog".
 ```
 
-**Acceptance:** you can add a store with a logo and two network programs, and edit a category tree.
+**Acceptance:** you can add a store with a logo and two network programs, and edit a category tree; India cannot be set to live while its checklist has failing items.

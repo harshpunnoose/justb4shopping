@@ -24,7 +24,7 @@ Implement the outbound redirect:
 - Action ResolveOutboundLink picks the NetworkProgram (for now: the first active one; ranking
   comes in T-15), builds the deeplink with a sub_id = click uuid, and returns the URL
 - Action RecordClick writes the click via a queued job (do not slow the redirect): uuid, hashed IP
-  (sha256 with app key salt), user agent, referrer, page URL, clickable morph, program, country
+  (sha256 with app key salt), user agent, referrer, page URL, clickable morph, program, site country_id and visitor country (CF-IPCountry)
 - 302 redirect with Cache-Control: no-store and X-Robots-Tag: noindex, nofollow; rel="nofollow
   sponsored" on every /go/ link in Blade (add a helper)
 - bot filter: skip recording for known bot user agents but still redirect

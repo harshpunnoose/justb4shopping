@@ -1,17 +1,21 @@
 # JustB4Shopping
 
-Indian price comparison, coupons and deals site (www.justb4shopping.com) with affiliate redirects. Full rewrite of an old CodeIgniter site. Solo developer (Harsh) building with Claude Code, one task per session.
+Price comparison, coupons and deals site (www.justb4shopping.com) with affiliate redirects, India first and built multi-country from day one (`/in/`, `/sg/` ... subdirectories; the root `/` is a global country chooser). Full rewrite of an old CodeIgniter site. Solo developer (Harsh) building with Claude Code, one task per session.
 
-Read first: `docs/SPEC.md` (what and why), `docs/TASKS.md` (task order and status), `docs/PROGRESS.md` (what is done). The prompt for each task is in `docs/tasks/T-xx-*.md`.
+Read first: `docs/SPEC.md` (what and why), `docs/COUNTRIES.md` (country URLs, detection, SEO rules), `docs/TASKS.md` (task order and status), `docs/PROGRESS.md` (what is done). The prompt for each task is in `docs/tasks/T-xx-*.md`.
 
 ## Stack
 
-Laravel 12 (PHP 8.3+), Blade + Livewire 3 + Alpine + Tailwind 4 for the public site, Filament 4 admin, PostgreSQL 17 + pgvector, Meilisearch via Scout, Redis + Horizon, Claude Haiku 5.5 via the Anthropic PHP SDK (Batch API) for site AI. Local dev with Sail. Deploy with Coolify on a Mumbai VPS behind Cloudflare.
+Laravel 12 (PHP 8.3+), Blade + Livewire 3 + Alpine + Tailwind 4 for the public site, Filament 4 admin, MySQL 8.4 LTS (InnoDB, utf8mb4), Meilisearch via Scout (also the vector store for similar products), Redis + Horizon, Claude Haiku 5.5 via the Anthropic PHP SDK (Batch API) for site AI. Local dev with Sail. Deploy with Coolify on a Mumbai VPS behind Cloudflare.
 
 ## Rules
 
 - Business logic in single-purpose `final` classes under `app/Actions`; controllers, Livewire components and Filament resources stay thin. The web, admin and later `/api/v1` share the same Actions.
-- Money as integer paise. Store times in UTC, show in Asia/Kolkata. Locale en_IN.
+- Database is MySQL 8.4 (utf8mb4_unicode_ci, strict mode). Use `json` columns, generated columns instead of partial indexes, a UNIQUE index behind every upsert, `dateTime` for far-future dates. Search, synonyms and similar-product vectors live in Meilisearch, never in SQL `LIKE` queries.
+- Public UI follows `docs/DESIGN.md` (colours, type, components, page layouts, SEO and Core Web Vitals rules). Admin is Filament with the theme described there.
+- Every public page lives under `/{country}/` (see `docs/COUNTRIES.md`). Build links with `route()` (URL defaults fill the country), never hard-code `/in/`. Country-scoped models use the `BelongsToCountry` scope; jobs and admin pass the country explicitly. Cache keys include the country.
+- Money as integer minor units (paise for INR) plus a currency code, formatted with `Money::format()` for the current country. Store times in UTC, show in the country's timezone (Asia/Kolkata for India). India's locale is en_IN.
+- Never redirect crawlers by location. Only the root `/` redirects, only humans, 302, remembered in the `jb_country` cookie. Country pages are self-canonical with hreflang.
 - Every outbound store link goes through `/go/` (never a raw affiliate URL in a page), `rel="sponsored nofollow"`.
 - Never call the AI on a page view: generate in jobs, store, refresh on change.
 - Every feature gets Pest tests. Keep `composer test`, `composer lint` and `composer analyse` green. No `dd()`/`dump()`.

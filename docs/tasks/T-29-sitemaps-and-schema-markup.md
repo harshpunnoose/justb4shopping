@@ -17,12 +17,15 @@
 **Model:** Sonnet · **Depends on:** T-28, T-25 · **Touches:** `app/Console/Commands/GenerateSitemaps.php`, `app/Support/Seo/Schema/*`
 
 ```
+Follow docs/DESIGN.md section 10 (structured data rules).
 Add:
-- spatie/laravel-sitemap: sitemap index + split sitemaps (stores, categories, products, pages,
-  deals), max 10,000 URLs each, lastmod from updated_at, regenerated nightly and stored on disk,
-  served at /sitemap.xml; ping not needed (Search Console reads it)
+- spatie/laravel-sitemap, per live country (docs/COUNTRIES.md section 4): /{cc}/sitemap.xml index
+  + split sitemaps (stores, categories, products, pages, deals), max 10,000 URLs each, lastmod
+  from updated_at, hreflang alternates inside the sitemap entries; the root /sitemap.xml is an
+  index listing every live country's child sitemaps directly (indexes cannot nest); draft and
+  admins_only countries are left out; regenerated nightly and stored on disk; ping not needed (Search Console reads it)
 - JSON-LD via spatie/schema-org: Organization + WebSite with SearchAction (home), BreadcrumbList
-  (all), Product with AggregateOffer (lowPrice, highPrice, offerCount) and AggregateRating and Review
+  (all), Product with AggregateOffer (lowPrice, highPrice, offerCount, priceCurrency from the country) and AggregateRating and Review
   only from our own reviews (product), ItemList (category/listing), FAQPage (store FAQ block)
 - no fake ratings: omit rating when there are no reviews
 Validate a sample of each type against schema.org in tests (structure assertions).

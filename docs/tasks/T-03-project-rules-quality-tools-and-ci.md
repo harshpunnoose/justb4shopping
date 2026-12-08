@@ -18,7 +18,7 @@
 
 **Goal:** every later session follows the same rules, and GitHub blocks broken code.
 
-**Steps:** write CLAUDE.md; add Pint, Larastan level 6, Pest arch tests; GitHub Actions running lint, static analysis and tests against Postgres and Redis services; install Laravel Boost MCP.
+**Steps:** write CLAUDE.md; add Pint, Larastan level 6, Pest arch tests; GitHub Actions running lint, static analysis and tests against MySQL 8.4 and Redis services; install Laravel Boost MCP.
 
 > **Note for this folder (not part of the prompt):** a starter `CLAUDE.md` and `docs/PROGRESS.md` already exist. Paste this line before the prompt:
 > `CLAUDE.md and docs/PROGRESS.md already exist: extend them instead of replacing them, and keep the task workflow section in CLAUDE.md.`
@@ -26,7 +26,7 @@
 ```
 Create the project rules and quality gates:
 1. CLAUDE.md at the repo root with: stack (Laravel 12, Blade, Livewire 3, Alpine, Tailwind 4,
-   Filament 4 admin, Postgres 17 + pgvector, Meilisearch via Scout, Redis + Horizon,
+   Filament 4 admin, MySQL 8.4 LTS, Meilisearch via Scout, Redis + Horizon,
    Claude Haiku via the Anthropic PHP SDK); rules: business logic in app/Actions single-purpose
    classes, thin controllers and Livewire components, money stored as integer paise,
    all times stored UTC and shown in Asia/Kolkata, every feature has Pest tests,
@@ -36,7 +36,7 @@ Create the project rules and quality gates:
 3. Install laravel/pint (Laravel preset), larastan/larastan at level 6, and Pest arch tests
    (no dd/dump, Actions are final, controllers don't use DB facade).
 4. composer scripts: test, lint, analyse.
-5. .github/workflows/ci.yml: on push and pull_request, PHP 8.3, Postgres (pgvector image) and
+5. .github/workflows/ci.yml: on push and pull_request, PHP 8.3, MySQL 8.4 and
    Redis services, run composer lint -- --test, composer analyse, composer test, npm ci && npm run build.
 6. Install laravel/boost as a dev dependency and run its installer for Claude Code.
 Make CI pass, commit as "T-03 rules and CI", push, and show me the Actions run result.

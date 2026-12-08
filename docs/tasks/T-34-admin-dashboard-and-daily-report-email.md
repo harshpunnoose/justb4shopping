@@ -18,7 +18,7 @@
 
 ```
 Add Filament dashboard widgets using existing Actions only (no new business logic):
-clicks today vs yesterday, top 10 stores by clicks (7 days), commission this month,
+a country filter (default all), clicks today vs yesterday, top 10 stores by clicks (7 days), commission this month,
 coupons expiring in 3 days, failed import runs, zero-result searches (7 days), AI spend this month.
 Add a daily 8:00 IST email to admins with the same numbers. Tests for the command.
 Commit as "T-34 dashboard".

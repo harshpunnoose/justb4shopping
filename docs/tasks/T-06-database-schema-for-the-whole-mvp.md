@@ -25,8 +25,18 @@ Core tables: `countries`, `currencies`, `stores`, `categories` (nested), `affili
 ```
 Design and implement the database schema for the JustB4Shopping MVP. Think it through first
 and show me the plan before writing migrations. Requirements:
-- multi-country from day one: country_id on stores, coupons, deals, offers; currency on money
+- multi-country from day one, following docs/COUNTRIES.md: countries table (code, name, flag,
+  currency, locale, timezone, default language, status draft|admins_only|live, launched_at, SEO
+  defaults, legal entity text); country_id on stores, coupons, deals, offers, pages, banners,
+  redirects, clicks; slugs unique per country (UNIQUE country_id + slug); products stay global;
+  currency code next to every money column; exchange_rates (date, currency, rate_to_inr), empty
+  for now; country_launch_waitlist (country code, email, created_at); clicks store site
+  country_id and visitor_country (CF-IPCountry)
 - money as integer minor units (paise) with a currency code column
+- MySQL 8.4 rules: utf8mb4; json columns (not jsonb); no partial indexes (use a generated
+  column + index instead); every upsert target needs a real UNIQUE index (MySQL upserts use
+  ON DUPLICATE KEY on any unique key); dateTime (not timestamp) for far-future dates such as
+  expires_at to avoid the 2038 limit; uuid columns as char(36) or ULIDs
 - stores: name, slug, logo, homepage URL, description, is_active, SEO fields
 - categories: nested (parent_id), slug, SEO fields; pivot store_category
 - affiliate_networks: name, code (cuelinks, admitad, vcommission, inrdeals, amazon, flipkart,
@@ -41,9 +51,10 @@ and show me the plan before writing migrations. Requirements:
 - conversions: network_id, external_id unique, click uuid (sub_id), order amount, commission,
   status (pending/approved/rejected/paid), dates
 - payouts, expenses (category, amount, date, note, attachment), reviews, review_summaries,
-  pages (CMS), redirects (old_path, new_path, code), settings (key/value)
-Add models with relationships and casts, factories for every model, a DemoSeeder with 20 stores
-and 200 coupons, and docs/schema.md. Add Pest tests for key relationships. Commit as "T-06 schema".
+  pages (CMS, per country: privacy, terms, affiliate disclosure, cookies, plus global about and
+  contact with country_id null), redirects (old_path, new_path, code), settings (key/value)
+Add models with relationships and casts, factories for every model, a DemoSeeder with India live,
+20 stores and 200 coupons, and docs/schema.md. Add Pest tests for key relationships. Commit as "T-06 schema".
 ```
 
 **Acceptance:** `sail artisan migrate:fresh --seed` succeeds, `docs/schema.md` exists, tests pass.

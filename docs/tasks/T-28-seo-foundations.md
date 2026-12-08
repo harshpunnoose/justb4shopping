@@ -17,6 +17,7 @@
 **Model:** Sonnet · **Depends on:** T-12, T-23 · **Touches:** `app/Support/Seo/*`, `<x-seo>`, `routes/web.php`, `resources/views/pages/*`
 
 ```
+Follow docs/DESIGN.md section 10 (rendering, semantic HTML, Core Web Vitals budgets).
 Complete on-page SEO for all public pages:
 - unique title and meta description templates per page type with admin overrides (SEO tab),
   e.g. "{Store} Coupons & Offers {Month Year}: Up to {max}% Off" with live month
@@ -24,10 +25,14 @@ Complete on-page SEO for all public pages:
 - Open Graph and Twitter cards with an auto-generated OG image per store/product (simple template)
 - breadcrumbs on every page
 - robots.txt from a route (env aware), trailing-slash and lowercase URL normalisation with 301
-- hreflang support built in but outputting only en-IN for now (Phase 2 adds countries)
+- country rules from docs/COUNTRIES.md section 4: every /{cc}/ page self-canonical; an
+  HreflangResolver that returns the same page in other live countries only when it exists and is
+  indexable there (language-country codes, en-IN now); x-default to / on the home cluster only;
+  the root chooser page indexable with its own title and text; /switch-country and /geo noindex
+  and disallowed in robots.txt; GA4/Plausible gets a site_country dimension
 - internal linking: related stores, categories, "popular searches" footer block
 - check Core Web Vitals: preload logo/hero, image width/height, WebP/AVIF, defer non-critical JS
 Tests asserting tags on each page type. Commit as "T-28 seo".
 ```
 
-**Acceptance:** viewing source of a store page shows correct title, canonical, OG tags; staging still has noindex.
+**Acceptance:** viewing source of a store page shows correct title, self-canonical `/in/` URL, `hreflang="en-IN"`, OG tags; `/` and `/in/` carry `x-default` to `/`; staging still has noindex.

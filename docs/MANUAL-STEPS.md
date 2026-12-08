@@ -35,7 +35,8 @@ Claude Code cannot sign up for accounts, pay, or approve affiliate applications,
 
 **Before T-28 to T-29 (SEO)**
 
-- [ ] Verify the domain in Google Search Console and Bing Webmaster Tools (DNS TXT record in Cloudflare).
+- [ ] Verify the domain in Google Search Console and Bing Webmaster Tools (DNS TXT record in Cloudflare). At launch also add `https://www.justb4shopping.com/in/` as a URL-prefix property, and one more per country later, for per-country reports.
+- [ ] Cloudflare: keep IP geolocation on (Network settings), so the site gets the `CF-IPCountry` header for country detection.
 - [ ] Create a Google Analytics 4 property (or self-host Plausible later) and note the measurement ID.
 
 **Before launch (T-41)**

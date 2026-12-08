@@ -17,6 +17,7 @@
 **Model:** Sonnet · **Depends on:** T-44, T-52, T-53
 
 ```
+UI follows docs/DESIGN.md (festival banner slot with fixed height, section 7 Home item 2).
 Add festival and sale hubs (Diwali, Big Billion Days, Great Indian Festival, IPL, Republic Day,
 End of Reason Sale and any I add):
 - festivals (name, slug, year, store nullable, starts_at, ends_at, early_access_at, countdown

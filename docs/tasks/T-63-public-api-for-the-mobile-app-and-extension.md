@@ -20,6 +20,8 @@
 Create /api/v1 using the existing Actions (no duplicated logic): search, product (with price
 insight and card price), offers, stores, coupons and votes, deals, categories, watchlist, alerts
 and preferences, my cards, cashback balance and orders, festivals, IPOs, auth via Sanctum tokens.
+Every content endpoint takes ?country= (default from the user's saved country, else in) and
+returns money with its currency.
 Add an endpoint for the extension: GET /api/v1/extension/lookup?url= that returns the store, the
 best coupons and cheaper offers for a product URL. API Resources, rate limits, versioning, and
 Scribe docs at /docs/api (admin only). Each endpoint respects its feature switch. Feature tests

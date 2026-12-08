@@ -6,6 +6,7 @@ Run the tasks in number order, one task per fresh Claude Code session. Open a ta
 - Things only you can do (accounts, VPS, affiliate sign-ups): [MANUAL-STEPS.md](MANUAL-STEPS.md)
 - Full build plan, verbatim: [BUILD-PLAN.md](BUILD-PLAN.md) (online: https://claude.ai/artifact/95vbuYtWntEWjdnjRt7vPY)
 - One line per finished task: [PROGRESS.md](PROGRESS.md)
+- Country URLs, detection and SEO rules (every page lives under `/{country}/` from the MVP): [COUNTRIES.md](COUNTRIES.md)
 
 Totals: 67 tasks (MVP and launch T-01 to T-42, about 11 weeks; Phase 2 T-43 to T-67, about 14 weeks). 18 Opus, 7 Haiku, 42 Sonnet.
 
