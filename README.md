@@ -4,7 +4,7 @@ JustB4Shopping ([www.justb4shopping.com](https://www.justb4shopping.com)) is an 
 
 ## Local setup
 
-You need PHP 8.3, Composer, Node 22 and Docker Desktop (with WSL 2 on Windows). MySQL 8.4, Redis, Meilisearch and Mailpit run in Docker through Laravel Sail.
+You need PHP 8.3, Composer, Node 22 or newer and Docker Desktop (with WSL 2 on Windows). MySQL 8.4, Redis, Meilisearch and Mailpit run in Docker through Laravel Sail.
 
 ```bash
 composer install
